@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Sistem Hidrolika & Hukum Pascal - IPA Kelas 8</title>
+    <!-- Tailwind CSS untuk tata letak responsif dan modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans untuk keterbacaan optimal di proyektor kelas -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk ikon edukatif -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            color: #1e293b;
+        }
+        /* Kustomisasi tampilan slider agar nyaman di layar sentuh maupun mouse */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 999px;
+            background: #cbd5e1;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #2563eb;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+            margin-top: -7px;
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        .slider-emerald::-webkit-slider-thumb {
+            background: #059669;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.4);
+        }
+        .slider-amber::-webkit-slider-thumb {
+            background: #d97706;
+            box-shadow: 0 2px 6px rgba(217, 119, 6, 0.4);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header Aplikasi Edukasi -->
+    <header class="bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-900 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/15 p-2.5 rounded-xl backdrop-blur-sm border border-white/20">
+                    <i class="fa-solid fa-faucet-drip text-2xl text-amber-300"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Simulasi Sistem Hidrolika (Hukum Pascal)</h1>
+                    <p class="text-xs sm:text-sm text-blue-200">Media Pembelajaran Interaktif IPA Kelas 8 SMP • Tekanan Zat Cair</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 bg-white/10 px-3.5 py-2 rounded-xl border border-white/15 text-xs sm:text-sm">
+                <span class="font-semibold text-amber-300">Percepatan Gravitasi (g):</span>
+                <span class="font-mono font-bold">10 m/s²</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-5 sm:px-6 lg:px-8 space-y-5">
+
+        <!-- Baris 1: Visualisasi Kanvas Utama & Panel Kontrol Parameter -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            
+            <!-- Kolom Kiri (7 kolom di desktop): Visualisasi Simulasi Bejana Berhubungan -->
+            <div class="lg:col-span-7 bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden flex flex-col">
+                <!-- Bar Skenario Tantangan di Atas Kanvas -->
+                <div class="bg-slate-50 border-b border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-indigo-100 text-indigo-700 text-xs font-bold px-2.5 py-1 rounded-lg uppercase tracking-wide">
+                            <i class="fa-solid fa-trophy mr-1"></i> Mode Tantangan
+                        </span>
+                        <label for="scenarioSelect" class="text-sm font-semibold text-slate-700">Target Beban:</label>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <select id="scenarioSelect" class="bg-white border border-slate-300 text-slate-800 text-sm rounded-xl focus:ring-blue-500 focus:border-blue-500 px-3 py-1.5 font-medium shadow-sm">
+                            <option value="free" data-mass="0" data-icon="📦">Mode Bebas (Tanpa Target)</option>
+                            <option value="box" data-mass="200" data-icon="📦">Tantangan 1: Kotak Logistik (200 kg / 2.000 N)</option>
+                            <option value="motor" data-mass="400" data-icon="🏍️">Tantangan 2: Motor Besar (400 kg / 4.000 N)</option>
+                            <option value="car" data-mass="1200" data-icon="🚗" selected>Tantangan 3: Mobil Sedan (1.200 kg / 12.000 N)</option>
+                            <option value="elephant" data-mass="4000" data-icon="🐘">Tantangan 4: Gajah Dewasa (4.000 kg / 40.000 N)</option>
+                        </select>
+                        <button id="resetBtn" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5" title="Reset posisi piston">
+                            <i class="fa-solid fa-rotate-left"></i> Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Area Kanvas Interaktif -->
+                <div class="relative w-full h-[360px] sm:h-[420px] bg-gradient-to-b from-sky-50 to-white select-none" id="canvasContainer">
+                    <canvas id="hydraulicCanvas"></canvas>
+
+                    <!-- Badge Status Pengangkatan (Floating di sudut kanan atas kanvas) -->
+                    <div id="statusBadge" class="absolute top-3 right-3 px-3.5 py-2 rounded-xl shadow-md border text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-300">
+                        <i id="statusIcon" class="fa-solid fa-circle-info"></i>
+                        <span id="statusText">Menghitung gaya...</span>
+                    </div>
+
+                    <!-- Legenda Jenis Cairan Fluida -->
+                    <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3 text-xs">
+                        <span class="font-semibold text-slate-600">Fluida:</span>
+                        <button id="fluidBlueBtn" class="flex items-center gap-1.5 font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-lg border border-blue-200">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Air/Oli Biru
+                        </button>
+                        <button id="fluidGoldBtn" class="flex items-center gap-1.5 font-medium text-slate-600 hover:bg-amber-50 px-2 py-0.5 rounded-lg border border-transparent">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Oli Hidrolik Emas
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Catatan Konsep Hukum Pascal -->
+                <div class="bg-blue-50/80 border-t border-blue-100 px-4 py-3 flex items-start gap-3 text-xs sm:text-sm text-blue-900">
+                    <i class="fa-solid fa-lightbulb text-amber-500 text-lg mt-0.5"></i>
+                    <p>
+                        <strong>Prinsip Hukum Pascal:</strong> <em>"Tekanan yang diberikan pada zat cair dalam ruang tertutup akan diteruskan ke segala arah dengan sama besar."</em> Perhatikan panah putih di dalam cairan yang menunjukkan tekanan merata!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan (5 kolom di desktop): Kontrol Parameter & Hasil Utama -->
+            <div class="lg:col-span-5 flex flex-col gap-5">
+                
+                <!-- Kartu Kontrol Input (F1, A1, A2) -->
+                <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-5 space-y-5">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-blue-600"></i> Kontrol Variabel Hidrolika
+                        </h2>
+                        <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">Ubah nilai di bawah</span>
+                    </div>
+
+                    <!-- Kontrol 1: Gaya Input Katup Kecil (F1) -->
+                    <div class="space-y-2 bg-blue-50/50 p-3.5 rounded-xl border border-blue-100">
+                        <div class="flex justify-between items-center">
+                            <label for="f1Input" class="text-sm font-bold text-blue-900 flex items-center gap-1.5">
+                                <span class="bg-blue-600 text-white w-6 h-6 rounded-md inline-flex items-center justify-center text-xs">F₁</span>
+                                Gaya Input Katup Kecil
+                            </label>
+                            <div class="flex items-center gap-1.5">
+                                <input type="number" id="f1Input" min="10" max="500" step="5" value="150"
+                                    class="w-20 text-right font-bold text-blue-700 bg-white border border-blue-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <span class="text-xs font-bold text-slate-600">Newton (N)</span>
+                            </div>
+                        </div>
+                        <input type="range" id="f1Slider" min="10" max="500" step="5" value="150" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-500 font-medium">
+                            <span>10 N (Dorongan ringan)</span>
+                            <span>250 N</span>
+                            <span>500 N (Dorongan kuat)</span>
+                        </div>
+                    </div>
+
+                    <!-- Kontrol 2: Luas Penampang Katup Kecil (A1) -->
+                    <div class="space-y-2 bg-emerald-50/50 p-3.5 rounded-xl border border-emerald-100">
+                        <div class="flex justify-between items-center">
+                            <label for="a1Input" class="text-sm font-bold text-emerald-900 flex items-center gap-1.5">
+                                <span class="bg-emerald-600 text-white w-6 h-6 rounded-md inline-flex items-center justify-center text-xs">A₁</span>
+                                Luas Penampang Kecil
+                            </label>
+                            <div class="flex items-center gap-1.5">
+                                <input type="number" id="a1Input" min="5" max="50" step="1" value="10"
+                                    class="w-20 text-right font-bold text-emerald-700 bg-white border border-emerald-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <span class="text-xs font-bold text-slate-600">cm²</span>
+                            </div>
+                        </div>
+                        <input type="range" id="a1Slider" min="5" max="50" step="1" value="10" class="w-full slider-emerald">
+                        <div class="flex justify-between text-[11px] text-slate-500 font-medium">
+                            <span>5 cm² (Sangat sempit)</span>
+                            <span>25 cm²</span>
+                            <span>50 cm²</span>
+                        </div>
+                    </div>
+
+                    <!-- Kontrol 3: Luas Penampang Katup Besar (A2) -->
+                    <div class="space-y-2 bg-amber-50/50 p-3.5 rounded-xl border border-amber-100">
+                        <div class="flex justify-between items-center">
+                            <label for="a2Input" class="text-sm font-bold text-amber-900 flex items-center gap-1.5">
+                                <span class="bg-amber-600 text-white w-6 h-6 rounded-md inline-flex items-center justify-center text-xs">A₂</span>
+                                Luas Penampang Besar
+                            </label>
+                            <div class="flex items-center gap-1.5">
+                                <input type="number" id="a2Input" min="50" max="1000" step="10" value="800"
+                                    class="w-20 text-right font-bold text-amber-700 bg-white border border-amber-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                <span class="text-xs font-bold text-slate-600">cm²</span>
+                            </div>
+                        </div>
+                        <input type="range" id="a2Slider" min="50" max="1000" step="10" value="800" class="w-full slider-amber">
+                        <div class="flex justify-between text-[11px] text-slate-500 font-medium">
+                            <span>50 cm²</span>
+                            <span>500 cm²</span>
+                            <span>1.000 cm² (Sangat lebar)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kartu Ringkasan Hasil Perhitungan Real-Time -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <!-- Box Tekanan Fluida (P) -->
+                    <div class="bg-gradient-to-br from-indigo-600 to-blue-700 text-white rounded-2xl p-4 shadow-md flex flex-col justify-between">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-blue-100">Tekanan Fluida (P)</span>
+                            <i class="fa-solid fa-gauge-high text-blue-200"></i>
+                        </div>
+                        <div class="my-2">
+                            <div id="pressureNcm2" class="text-2xl sm:text-3xl font-extrabold tracking-tight">15,0 N/cm²</div>
+                            <div id="pressurePa" class="text-xs sm:text-sm font-mono text-blue-100 mt-0.5">= 150.000 Pa (N/m²)</div>
+                        </div>
+                        <div class="text-[11px] text-blue-100 bg-white/10 px-2.5 py-1 rounded-lg">
+                            Sama besar di katup kecil & besar
+                        </div>
+                    </div>
+
+                    <!-- Box Gaya Output Katup Besar (F2) -->
+                    <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-2xl p-4 shadow-md flex flex-col justify-between">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-100">Gaya Output (F₂)</span>
+                            <i class="fa-solid fa-arrow-up-from-bracket text-emerald-200"></i>
+                        </div>
+                        <div class="my-2">
+                            <div id="outputF2" class="text-2xl sm:text-3xl font-extrabold tracking-tight">12.000 N</div>
+                            <div id="outputMass" class="text-xs sm:text-sm font-semibold text-emerald-100 mt-0.5">Setara beban: 1.200 kg</div>
+                        </div>
+                        <div id="equivalenceBadge" class="text-[11px] text-emerald-950 font-bold bg-emerald-200 px-2.5 py-1 rounded-lg truncate">
+                            🚗 Mampu mengangkat 1 Mobil Sedan!
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Baris 2: Papan Penjelasan Rumus & Langkah Perhitungan Otomatis untuk Siswa -->
+        <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3.5 mb-4">
+                <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-chalkboard-user text-indigo-600"></i>
+                    Papan Langkah Perhitungan Hukum Pascal (Otomatis)
+                </h3>
+                <span class="text-xs font-semibold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full border border-indigo-200">
+                    Keuntungan Mekanis (KM): <strong id="mechAdvantage">80 kali lipat</strong>
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Langkah 1: Rumus Dasar -->
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                    <div class="text-xs font-bold text-indigo-600 uppercase tracking-wider mb-1">Langkah 1 • Konsep Dasar</div>
+                    <h4 class="font-bold text-slate-800 text-sm mb-2">Persamaan Hukum Pascal</h4>
+                    <div class="bg-white border border-slate-200 rounded-lg p-3 text-center font-mono text-base sm:text-lg font-bold text-slate-800 shadow-inner">
+                        P₁ = P₂ &nbsp;➔&nbsp; <span class="text-blue-600">F₁ / A₁</span> = <span class="text-emerald-600">F₂ / A₂</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-2.5 leading-relaxed">
+                        Karena tekanan (<strong>P</strong>) diteruskan merata ke segala arah, perbandingan gaya dan luas penampang di kedua pipa selalu tetap.
+                    </p>
+                </div>
+
+                <!-- Langkah 2: Menghitung Tekanan -->
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                    <div class="text-xs font-bold text-blue-600 uppercase tracking-wider mb-1">Langkah 2 • Hitung Tekanan (P)</div>
+                    <h4 class="font-bold text-slate-800 text-sm mb-2">Tekanan di Katup Kecil</h4>
+                    <div id="stepPressureCalc" class="bg-white border border-slate-200 rounded-lg p-3 font-mono text-xs sm:text-sm text-slate-800 space-y-1 shadow-inner">
+                        <div>P = F₁ ÷ A₁</div>
+                        <div>P = 150 N ÷ 10 cm²</div>
+                        <div class="font-bold text-blue-700">P = 15 N/cm² (150.000 Pa)</div>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-2.5 leading-relaxed">
+                        Catatan: 1 N/cm² = 10.000 N/m² (Pascal), karena 1 m² = 10.000 cm².
+                    </p>
+                </div>
+
+                <!-- Langkah 3: Menghitung Gaya Angkat F2 -->
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                    <div class="text-xs font-bold text-emerald-600 uppercase tracking-wider mb-1">Langkah 3 • Hitung Gaya Output (F₂)</div>
+                    <h4 class="font-bold text-slate-800 text-sm mb-2">Gaya Angkat di Katup Besar</h4>
+                    <div id="stepForceCalc" class="bg-white border border-slate-200 rounded-lg p-3 font-mono text-xs sm:text-sm text-slate-800 space-y-1 shadow-inner">
+                        <div>F₂ = P × A₂ = (F₁ ÷ A₁) × A₂</div>
+                        <div>F₂ = 15 N/cm² × 800 cm²</div>
+                        <div class="font-bold text-emerald-700">F₂ = 12.000 N (≈ 1.200 kg)</div>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-2.5 leading-relaxed">
+                        Luas penampang besar memperbesar gaya dorong sesuai perbandingan luasnya (A₂ / A₁).
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer Sederhana -->
+    <footer class="bg-white border-t border-slate-200 py-3.5 px-4 text-center text-xs text-slate-500">
+        Media Pembelajaran Interaktif IPA SMP Kelas 8 • Materi Tekanan Zat Cair dan Penerapannya pada Dongkrak Hidrolik
+    </footer>
+
+    <!-- Logika Simulasi Fisika, Animasi Kanvas & Interaksi UI -->
+    <script>
+        (function() {
+            // Referensi Elemen DOM
+            const canvas = document.getElementById('hydraulicCanvas');
+            const ctx = canvas.getContext('2d');
+            const canvasContainer = document.getElementById('canvasContainer');
+
+            const f1Slider = document.getElementById('f1Slider');
+            const f1Input = document.getElementById('f1Input');
+            const a1Slider = document.getElementById('a1Slider');
+            const a1Input = document.getElementById('a1Input');
+            const a2Slider = document.getElementById('a2Slider');
+            const a2Input = document.getElementById('a2Input');
+
+            const scenarioSelect = document.getElementById('scenarioSelect');
+            const resetBtn = document.getElementById('resetBtn');
+            const fluidBlueBtn = document.getElementById('fluidBlueBtn');
+            const fluidGoldBtn = document.getElementById('fluidGoldBtn');
+
+            const pressureNcm2El = document.getElementById('pressureNcm2');
+            const pressurePaEl = document.getElementById('pressurePa');
+            const outputF2El = document.getElementById('outputF2');
+            const outputMassEl = document.getElementById('outputMass');
+            const equivalenceBadgeEl = document.getElementById('equivalenceBadge');
+            const mechAdvantageEl = document.getElementById('mechAdvantage');
+
+            const stepPressureCalcEl = document.getElementById('stepPressureCalc');
+            const stepForceCalcEl = document.getElementById('stepForceCalc');
+
+            const statusBadge = document.getElementById('statusBadge');
+            const statusIcon = document.getElementById('statusIcon');
+            const statusText = document.getElementById('statusText');
+
+            // State Simulasi
+            const state = {
+                F1: 150,          // Newton
+                A1: 10,           // cm²
+                A2: 800,          // cm²
+                g: 10,            // m/s² (standar SMP)
+                scenario: 'car',
+                targetMass: 1200, // kg
+                targetIcon: '🚗',
+                fluidTheme: 'blue', // 'blue' atau 'gold'
+                // Variabel animasi halus (interpolation)
+                currentDisplacement: 0, // 0 = netral, positif = piston kiri turun & kanan naik
+                targetDisplacement: 0,
+                pulsePhase: 0
+            };
+
+            // Format angka standar Indonesia (pemisah ribuan titik, desimal koma)
+            function formatNumber(num, decimals = 0) {
+                return num.toLocaleString('id-ID', {
+                    minimumFractionDigits: decimals,
+                    maximumFractionDigits: decimals
+                });
+            }
+
+            // Sinkronisasi Slider dan Input Angka
+            function bindControl(slider, input, stateKey, minVal, maxVal) {
+                slider.addEventListener('input', () => {
+                    const val = parseFloat(slider.value);
+                    state[stateKey] = val;
+                    input.value = val;
+                    updateSimulation();
+                });
+
+                input.addEventListener('change', () => {
+                    let val = parseFloat(input.value);
+                    if (isNaN(val)) val = minVal;
+                    val = Math.max(minVal, Math.min(maxVal, val));
+                    state[stateKey] = val;
+                    input.value = val;
+                    slider.value = val;
+                    updateSimulation();
+                });
+            }
+
+            bindControl(f1Slider, f1Input, 'F1', 10, 500);
+            bindControl(a1Slider, a1Input, 'A1', 5, 50);
+            bindControl(a2Slider, a2Input, 'A2', 50, 1000);
+
+            // Event Pilihan Skenario Tantangan
+            scenarioSelect.addEventListener('change', () => {
+                const selectedOption = scenarioSelect.options[scenarioSelect.selectedIndex];
+                state.scenario = selectedOption.value;
+                state.targetMass = parseFloat(selectedOption.getAttribute('data-mass')) || 0;
+                state.targetIcon = selectedOption.getAttribute('data-icon') || '📦';
+                updateSimulation();
+            });
+
+            // Tombol Reset
+            resetBtn.addEventListener('click', () => {
+                state.F1 = 150;
+                state.A1 = 10;
+                state.A2 = 800;
+                f1Slider.value = f1Input.value = 150;
+                a1Slider.value = a1Input.value = 10;
+                a2Slider.value = a2Input.value = 800;
+                state.currentDisplacement = 0;
+                updateSimulation();
+            });
+
+            // Pengubah Warna Fluida
+            fluidBlueBtn.addEventListener('click', () => {
+                state.fluidTheme = 'blue';
+                fluidBlueBtn.className = 'flex items-center gap-1.5 font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-lg border border-blue-200';
+                fluidGoldBtn.className = 'flex items-center gap-1.5 font-medium text-slate-600 hover:bg-amber-50 px-2 py-0.5 rounded-lg border border-transparent';
+            });
+
+            fluidGoldBtn.addEventListener('click', () => {
+                state.fluidTheme = 'gold';
+                fluidGoldBtn.className = 'flex items-center gap-1.5 font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-300';
+                fluidBlueBtn.className = 'flex items-center gap-1.5 font-medium text-slate-600 hover:bg-blue-50 px-2 py-0.5 rounded-lg border border-transparent';
+            });
+
+            // Mendapatkan ilustrasi objek yang setara dengan massa yang mampu diangkat
+            function getEquivalenceText(massKg) {
+                if (massKg < 50) return `🎒 Setara mengangkat tas sekolah berat (${formatNumber(massKg, 1)} kg)`;
+                if (massKg < 150) return `🧍 Setara mengangkat 1-2 orang dewasa (${formatNumber(massKg, 0)} kg)`;
+                if (massKg < 500) return `🏍️ Mampu mengangkat sepeda motor besar!`;
+                if (massKg < 1500) return `🚗 Mampu mengangkat 1 Mobil Sedan!`;
+                if (massKg < 3500) return `🚐 Mampu mengangkat Mobil SUV / Minibus!`;
+                if (massKg < 7000) return `🐘 Mampu mengangkat 1 Gajah Afrika dewasa!`;
+                return `🚛 Mampu mengangkat Truk Kontainer Ringan!`;
+            }
+
+            // Perhitungan Fisika & Pembaruan UI Teks
+            function updateSimulation() {
+                const { F1, A1, A2, g, scenario, targetMass } = state;
+
+                // Hukum Pascal: P = F1 / A1
+                const P_ncm2 = F1 / A1;              // dalam N/cm²
+                const P_pa = P_ncm2 * 10000;         // konversi ke Pascal (N/m²)
+                const F2 = P_ncm2 * A2;              // dalam Newton
+                const maxLiftMass = F2 / g;          // dalam kg (asumsi g = 10 m/s²)
+                const advantage = A2 / A1;           // Keuntungan mekanis
+
+                // Perbarui Kartu Ringkasan
+                pressureNcm2El.textContent = `${formatNumber(P_ncm2, 1)} N/cm²`;
+                pressurePaEl.textContent = `= ${formatNumber(P_pa, 0)} Pa (N/m²)`;
+                outputF2El.textContent = `${formatNumber(F2, 0)} N`;
+                outputMassEl.textContent = `Setara beban: ${formatNumber(maxLiftMass, 1)} kg`;
+                equivalenceBadgeEl.textContent = getEquivalenceText(maxLiftMass);
+                mechAdvantageEl.textContent = `${formatNumber(advantage, 1)} kali lipat`;
+
+                // Perbarui Papan Langkah Perhitungan
+                stepPressureCalcEl.innerHTML = `
+                    <div>P = F₁ ÷ A₁</div>
+                    <div>P = ${formatNumber(F1)} N ÷ ${formatNumber(A1)} cm²</div>
+                    <div class="font-bold text-blue-700">P = ${formatNumber(P_ncm2, 1)} N/cm² (${formatNumber(P_pa, 0)} Pa)</div>
+                `;
+
+                stepForceCalcEl.innerHTML = `
+                    <div>F₂ = P × A₂ = (${formatNumber(F1)} ÷ ${formatNumber(A1)}) × ${formatNumber(A2)}</div>
+                    <div>F₂ = ${formatNumber(P_ncm2, 1)} N/cm² × ${formatNumber(A2)} cm²</div>
+                    <div class="font-bold text-emerald-700">F₂ = ${formatNumber(F2, 0)} N (≈ ${formatNumber(maxLiftMass, 1)} kg)</div>
+                `;
+
+                // Logika Status Tantangan & Target Perpindahan Piston
+                const targetWeightN = targetMass * g;
+
+                if (scenario === 'free') {
+                    statusBadge.className = 'absolute top-3 right-3 px-3.5 py-2 rounded-xl shadow-md border text-xs sm:text-sm font-bold flex items-center gap-2 bg-blue-50 border-blue-200 text-blue-800';
+                    statusIcon.className = 'fa-solid fa-circle-check text-blue-600';
+                    statusText.textContent = `Gaya Angkat: ${formatNumber(F2, 0)} N (${formatNumber(maxLiftMass, 0)} kg)`;
+                    // Dalam mode bebas, piston bergerak proporsional terhadap F1 dan rasio tekanan
+                    state.targetDisplacement = Math.min(1, (F1 / 500) * 0.85 + 0.15);
+                } else {
+                    if (F2 >= targetWeightN) {
+                        statusBadge.className = 'absolute top-3 right-3 px-3.5 py-2 rounded-xl shadow-md border text-xs sm:text-sm font-bold flex items-center gap-2 bg-emerald-50 border-emerald-300 text-emerald-800';
+                        statusIcon.className = 'fa-solid fa-circle-check text-emerald-600 text-base';
+                        statusText.textContent = `BERHASIL TERANGKAT! (F₂ ≥ ${formatNumber(targetWeightN)} N)`;
+                        // Semakin besar kelebihan gaya, semakin tinggi beban terangkat
+                        const excessRatio = Math.min(1, 0.55 + ((F2 - targetWeightN) / Math.max(targetWeightN, 1000)) * 0.45);
+                        state.targetDisplacement = excessRatio;
+                    } else {
+                        const kurangN = targetWeightN - F2;
+                        statusBadge.className = 'absolute top-3 right-3 px-3.5 py-2 rounded-xl shadow-md border text-xs sm:text-sm font-bold flex items-center gap-2 bg-rose-50 border-rose-300 text-rose-800';
+                        statusIcon.className = 'fa-solid fa-triangle-exclamation text-rose-600 text-base';
+                        statusText.textContent = `BELUM TERANGKAT (Kurang ${formatNumber(kurangN, 0)} N)`;
+                        // Hanya bergerak sedikit sebagai tanda tekanan bekerja tapi belum cukup mengangkat beban
+                        state.targetDisplacement = Math.min(0.14, (F2 / targetWeightN) * 0.14);
+                    }
+                }
+            }
+
+            // Penyesuaian Ukuran Kanvas Responsif (mendukung layar Retina / DPI tinggi)
+            function resizeCanvas() {
+                const rect = canvasContainer.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+
+            // Fungsi Menggambar Panah Tekanan di Dalam Cairan
+            function drawArrow(x1, y1, x2, y2, color, lineWidth = 2.5, headSize = 7) {
+                const angle = Math.atan2(y2 - y1, x2 - x1);
+                ctx.save();
+                ctx.strokeStyle = color;
+                ctx.fillStyle = color;
+                ctx.lineWidth = lineWidth;
+                ctx.lineCap = 'round';
+
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(x2, y2);
+                ctx.lineTo(x2 - headSize * Math.cos(angle - Math.PI / 6), y2 - headSize * Math.sin(angle - Math.PI / 6));
+                ctx.lineTo(x2 - headSize * Math.cos(angle + Math.PI / 6), y2 - headSize * Math.sin(angle + Math.PI / 6));
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Loop Animasi Utama Kanvas
+            function renderLoop() {
+                // Smooth easing untuk perpindahan piston
+                state.currentDisplacement += (state.targetDisplacement - state.currentDisplacement) * 0.08;
+                state.pulsePhase += 0.06;
+
+                const width = canvasContainer.clientWidth;
+                const height = canvasContainer.clientHeight;
+                ctx.clearRect(0, 0, width, height);
+
+                // Skala visual lebar pipa kiri (A1) dan pipa kanan (A2) secara proporsional & estetis
+                const minLeftW = 36;
+                const maxLeftW = 68;
+                const leftTubeW = minLeftW + ((state.A1 - 5) / 45) * (maxLeftW - minLeftW);
+
+                const minRightW = 90;
+                const maxRightW = Math.min(210, width * 0.36);
+                const rightTubeW = minRightW + ((state.A2 - 50) / 950) * (maxRightW - minRightW);
+
+                // Posisi koordinat bejana berhubungan
+                const leftCenterX = width * 0.24;
+                const rightCenterX = width * 0.70;
+                const tubeTopY = height * 0.34;
+                const baseBottomY = height * 0.86;
+                const bridgeHeight = 46;
+                const bridgeTopY = baseBottomY - bridgeHeight;
+
+                // Konservasi Volume Fluida: Delta_h1 * A1 = Delta_h2 * A2
+                // Piston kiri turun cukup jauh, piston kanan naik proporsional (dengan batas visual agar tetap jelas terlihat)
+                const maxLeftStroke = (bridgeTopY - tubeTopY) * 0.62;
+                const leftPistonDown = state.currentDisplacement * maxLeftStroke;
+
+                // Secara fisika dh2 = dh1 * (A1/A2), namun untuk kejelasan visual di kelas kita beri skala minimum yang terlihat saat terangkat
+                const physicalRatio = state.A1 / state.A2;
+                const visualBoost = Math.max(physicalRatio * 2.2, 0.28);
+                const rightPistonUp = state.currentDisplacement * maxLeftStroke * visualBoost;
+
+                const leftLiquidTopY = tubeTopY + 38 + leftPistonDown;
+                const rightLiquidTopY = tubeTopY + 58 - rightPistonUp;
+
+                // Palet warna fluida (Biru atau Emas)
+                const fluidGrad = ctx.createLinearGradient(0, tubeTopY, 0, baseBottomY);
+                if (state.fluidTheme === 'blue') {
+                    fluidGrad.addColorStop(0, '#38bdf8');
+                    fluidGrad.addColorStop(0.5, '#0284c7');
+                    fluidGrad.addColorStop(1, '#0369a1');
+                } else {
+                    fluidGrad.addColorStop(0, '#fbbf24');
+                    fluidGrad.addColorStop(0.5, '#d97706');
+                    fluidGrad.addColorStop(1, '#b45309');
+                }
+
+                // 1. Gambar Cairan / Fluida di dalam Bejana Berhubungan
+                ctx.save();
+                ctx.fillStyle = fluidGrad;
+                ctx.beginPath();
+                // Kolom kiri
+                ctx.rect(leftCenterX - leftTubeW / 2, leftLiquidTopY, leftTubeW, baseBottomY - leftLiquidTopY);
+                // Saluran penghubung bawah
+                ctx.rect(leftCenterX - leftTubeW / 2, bridgeTopY, (rightCenterX + rightTubeW / 2) - (leftCenterX - leftTubeW / 2), bridgeHeight);
+                // Kolom kanan
+                ctx.rect(rightCenterX - rightTubeW / 2, rightLiquidTopY, rightTubeW, baseBottomY - rightLiquidTopY);
+                ctx.fill();
+
+                // Efek permukaan cairan berkilau
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+                ctx.fillRect(leftCenterX - leftTubeW / 2, leftLiquidTopY, leftTubeW, 4);
+                ctx.fillRect(rightCenterX - rightTubeW / 2, rightLiquidTopY, rightTubeW, 4);
+                ctx.restore();
+
+                // 2. Animasi Panah Tekanan Pascal di Dalam Cairan (Diteruskan ke segala arah)
+                const pulseOffset = Math.sin(state.pulsePhase) * 3;
+                const arrowColor = 'rgba(255, 255, 255, 0.92)';
+                const pressureIntensity = Math.min(1.4, 0.7 + (state.F1 / state.A1) / 30);
+                const arrowWidth = 1.8 * pressureIntensity;
+
+                // Panah ke bawah di kolom kiri
+                const midLeftY = (leftLiquidTopY + bridgeTopY) / 2;
+                if (bridgeTopY - leftLiquidTopY > 30) {
+                    drawArrow(leftCenterX, midLeftY - 12 + pulseOffset, leftCenterX, midLeftY + 14 + pulseOffset, arrowColor, arrowWidth, 6);
+                }
+
+                // Panah mendatar di saluran bawah (kiri ke kanan)
+                const bridgeMidY = bridgeTopY + bridgeHeight / 2;
+                const numBridgeArrows = 4;
+                const spanX = (rightCenterX - leftCenterX);
+                for (let i = 1; i <= numBridgeArrows; i++) {
+                    const ax = leftCenterX + (spanX * i) / (numBridgeArrows + 1);
+                    drawArrow(ax - 12 + pulseOffset, bridgeMidY, ax + 12 + pulseOffset, bridgeMidY, arrowColor, arrowWidth, 6);
+                }
+
+                // Panah menyebar ke atas dan samping di kolom kanan (membuktikan tekanan ke segala arah)
+                const midRightY = (rightLiquidTopY + bridgeTopY) / 2;
+                if (bridgeTopY - rightLiquidTopY > 36) {
+                    // Panah vertikal ke atas mendorong piston besar
+                    drawArrow(rightCenterX, midRightY + 14 - pulseOffset, rightCenterX, midRightY - 14 - pulseOffset, arrowColor, arrowWidth, 6);
+                    if (rightTubeW > 110) {
+                        drawArrow(rightCenterX - rightTubeW * 0.26, midRightY + 12 - pulseOffset, rightCenterX - rightTubeW * 0.26, midRightY - 12 - pulseOffset, arrowColor, arrowWidth, 5);
+                        drawArrow(rightCenterX + rightTubeW * 0.26, midRightY + 12 - pulseOffset, rightCenterX + rightTubeW * 0.26, midRightY - 12 - pulseOffset, arrowColor, arrowWidth, 5);
+                    }
+                }
+
+                // 3. Gambar Dinding Kaca/Logam Bejana Berhubungan
+                ctx.save();
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 4;
+                ctx.lineJoin = 'round';
+                ctx.lineCap = 'round';
+
+                ctx.beginPath();
+                // Sisi luar kiri
+                ctx.moveTo(leftCenterX - leftTubeW / 2, tubeTopY);
+                ctx.lineTo(leftCenterX - leftTubeW / 2, baseBottomY);
+                // Dasar bawah
+                ctx.lineTo(rightCenterX + rightTubeW / 2, baseBottomY);
+                // Sisi luar kanan
+                ctx.lineTo(rightCenterX + rightTubeW / 2, tubeTopY);
+                ctx.stroke();
+
+                // Dinding dalam berbentuk U terbalik di tengah
+                ctx.beginPath();
+                ctx.moveTo(leftCenterX + leftTubeW / 2, tubeTopY);
+                ctx.lineTo(leftCenterX + leftTubeW / 2, bridgeTopY);
+                ctx.lineTo(rightCenterX - rightTubeW / 2, bridgeTopY);
+                ctx.lineTo(rightCenterX - rightTubeW / 2, tubeTopY);
+                ctx.stroke();
+                ctx.restore();
+
+                // 4. Gambar Piston Kecil (A1) & Panah Gaya Input (F1)
+                const pistonHeight = 14;
+                const leftPistonY = leftLiquidTopY - pistonHeight;
+
+                // Kepala piston kecil
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(leftCenterX - leftTubeW / 2 + 2, leftPistonY, leftTubeW - 4, pistonHeight);
+                // Ring karet seal piston
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(leftCenterX - leftTubeW / 2 + 2, leftPistonY + 4, leftTubeW - 4, 3);
+
+                // Tangkai piston kecil
+                const rodW = 10;
+                const leftRodTopY = leftPistonY - 46;
+                ctx.fillStyle = '#64748b';
+                ctx.fillRect(leftCenterX - rodW / 2, leftRodTopY, rodW, 46);
+                // Plat tekan atas
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(leftCenterX - 24, leftRodTopY - 6, 48, 7);
+
+                // Panah Gaya Input F1 di atas plat kiri
+                const f1ArrowLen = 26 + (state.F1 / 500) * 28;
+                drawArrow(leftCenterX, leftRodTopY - 12 - f1ArrowLen, leftCenterX, leftRodTopY - 10, '#2563eb', 4, 10);
+
+                // Label F1 di atas panah
+                ctx.fillStyle = '#1d4ed8';
+                ctx.font = 'bold 13px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`F₁ = ${formatNumber(state.F1)} N`, leftCenterX, leftRodTopY - 18 - f1ArrowLen);
+
+                // 5. Gambar Piston Besar (A2), Beban Tantangan, & Panah Gaya Output (F2)
+                const rightPistonY = rightLiquidTopY - pistonHeight;
+
+                // Kepala piston besar
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(rightCenterX - rightTubeW / 2 + 2, rightPistonY, rightTubeW - 4, pistonHeight);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(rightCenterX - rightTubeW / 2 + 2, rightPistonY + 4, rightTubeW - 4, 3);
+
+                // Tangkai piston besar & Platform Beban
+                const rightRodW = 16;
+                const rightRodTopY = rightPistonY - 34;
+                ctx.fillStyle = '#64748b';
+                ctx.fillRect(rightCenterX - rightRodW / 2, rightRodTopY, rightRodW, 34);
+
+                const platformW = Math.max(rightTubeW + 16, 120);
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.roundRect(rightCenterX - platformW / 2, rightRodTopY - 8, platformW, 9, 4);
+                ctx.fill();
+
+                // Gambar Beban (Jika Mode Tantangan aktif)
+                if (state.scenario !== 'free') {
+                    const boxW = Math.min(platformW - 16, 118);
+                    const boxH = 54;
+                    const boxX = rightCenterX - boxW / 2;
+                    const boxY = rightRodTopY - 8 - boxH;
+
+                    // Kotak beban bergaya modern
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.strokeStyle = '#475569';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.roundRect(boxX, boxY, boxW, boxH, 8);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Ikon objek & keterangan massa beban
+                    ctx.font = '22px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(state.targetIcon, rightCenterX, boxY + 25);
+
+                    ctx.fillStyle = '#1e293b';
+                    ctx.font = 'bold 11px Inter, sans-serif';
+                    ctx.fillText(`Beban: ${formatNumber(state.targetMass)} kg`, rightCenterX, boxY + 43);
+
+                    // Panah Gaya Output F2 mendorong ke atas di samping beban
+                    const F2 = (state.F1 / state.A1) * state.A2;
+                    const arrowX = rightCenterX + platformW / 2 + 18;
+                    drawArrow(arrowX, rightRodTopY + 10, arrowX, boxY + 6, '#059669', 4, 10);
+
+                    ctx.fillStyle = '#047857';
+                    ctx.font = 'bold 12px Inter, sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`F₂ = ${formatNumber(F2, 0)} N`, arrowX - 18, boxY - 6);
+                } else {
+                    // Mode Bebas: Tampilkan panah gaya dorong ke atas langsung di atas platform
+                    const F2 = (state.F1 / state.A1) * state.A2;
+                    const f2ArrowLen = Math.min(65, 28 + (F2 / 20000) * 35);
+                    drawArrow(rightCenterX, rightRodTopY - 12, rightCenterX, rightRodTopY - 12 - f2ArrowLen, '#059669', 4, 10);
+
+                    ctx.fillStyle = '#047857';
+                    ctx.font = 'bold 13px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`F₂ = ${formatNumber(F2, 0)} N`, rightCenterX, rightRodTopY - 18 - f2ArrowLen);
+                }
+
+                // 6. Label Luas Penampang A1 & A2 di Bawah Bejana
+                ctx.fillStyle = '#065f46';
+                ctx.font = 'bold 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`A₁ = ${formatNumber(state.A1)} cm²`, leftCenterX, baseBottomY + 20);
+
+                ctx.fillStyle = '#92400e';
+                ctx.fillText(`A₂ = ${formatNumber(state.A2)} cm²`, rightCenterX, baseBottomY + 20);
+
+                // Label Tekanan di Tengah Saluran Bawah
+                const P_ncm2 = state.F1 / state.A1;
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillText(`Tekanan P = ${formatNumber(P_ncm2, 1)} N/cm²`, (leftCenterX + rightCenterX) / 2, bridgeTopY - 7);
+
+                requestAnimationFrame(renderLoop);
+            }
+
+            // Inisialisasi saat halaman siap
+            window.addEventListener('load', () => {
+                resizeCanvas();
+                updateSimulation();
+                requestAnimationFrame(renderLoop);
+            });
+        })();
+    </script>
+</body>
+</html>
