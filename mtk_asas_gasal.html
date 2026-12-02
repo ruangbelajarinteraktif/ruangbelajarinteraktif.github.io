@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latihan ASAS Ganjil Matematika Kelas VIII • SMP Kabupaten Batang (TA 2026/2027)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 50%, #eef2ff 100%);
+            min-height: 100vh;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+
+        .card-enter {
+            animation: slideUpFade 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+            50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+        }
+
+        .hint-unlocked-pulse {
+            animation: pulseGlow 1.8s infinite;
+        }
+
+        @media print {
+            body {
+                background: #ffffff !important;
+            }
+            header, .no-print {
+                display: none !important;
+            }
+            main {
+                max-width: 100% !important;
+                padding: 0 !important;
+            }
+            #final-report-section {
+                box-shadow: none !important;
+                border: 2px solid #cbd5e1 !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- ===================================================================== -->
+    <!-- HEADER IDENTITAS UJIAN & DASHBOARD SKOR / PROGRES REAL-TIME           -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
+            <!-- Baris 1: Judul Ujian, Input Nama/Kelas & 4 Kartu Statistik -->
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                <!-- Kiri: Identitas Asesmen -->
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-700 via-indigo-600 to-sky-500 text-white flex items-center justify-center font-display font-extrabold text-lg shadow-md shrink-0">
+                            ∑8
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">SMP Kabupaten Batang</span>
+                                <span class="text-xs font-semibold text-slate-500">TA 2026/2027 • 30 Soal (100 Poin)</span>
+                            </div>
+                            <h1 class="font-display font-extrabold text-base sm:text-lg text-slate-900 leading-tight mt-0.5">
+                                Latihan ASAS Ganjil Matematika Kelas VIII
+                            </h1>
+                        </div>
+                    </div>
+
+                    <!-- Input Identitas Siswa -->
+                    <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-2xl px-3 py-1.5 self-start sm:self-auto">
+                        <span class="text-sm">🧑‍🎓</span>
+                        <input type="text" id="input-student-name" oninput="syncStudentInfo()" placeholder="Nama Siswa..." class="bg-transparent text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none w-32 sm:w-36 border-r border-slate-200 pr-2">
+                        <input type="text" id="input-student-class" oninput="syncStudentInfo()" placeholder="Kelas (8A)" class="bg-transparent text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none w-20">
+                    </div>
+                </div>
+
+                <!-- Kanan: 4 Kartu Statistik Live -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <!-- Skor Saat Ini -->
+                    <div class="bg-indigo-50/90 border border-indigo-200 rounded-2xl px-3 py-2 flex flex-col justify-center">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-700">Skor Saat Ini</span>
+                        <div class="font-mono font-extrabold text-base sm:text-lg text-indigo-950 leading-tight">
+                            <span id="stat-total-score">0</span><span class="text-xs font-semibold text-indigo-500">/100</span>
+                        </div>
+                    </div>
+
+                    <!-- Soal Tuntas -->
+                    <div class="bg-emerald-50/90 border border-emerald-200 rounded-2xl px-3 py-2 flex flex-col justify-center">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Tuntas Penuh</span>
+                        <div class="font-mono font-extrabold text-base sm:text-lg text-emerald-950 leading-tight">
+                            <span id="stat-tuntas-count">0</span><span class="text-xs font-semibold text-emerald-600"> soal</span>
+                        </div>
+                    </div>
+
+                    <!-- Perlu Diperbaiki -->
+                    <div class="bg-amber-50/90 border border-amber-200 rounded-2xl px-3 py-2 flex flex-col justify-center">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Perlu Diperbaiki</span>
+                        <div class="font-mono font-extrabold text-base sm:text-lg text-amber-950 leading-tight">
+                            <span id="stat-fix-count">0</span><span class="text-xs font-semibold text-amber-600"> soal</span>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2 flex flex-col justify-center">
+                        <div class="flex items-center justify-between text-[10px] font-bold text-slate-600 mb-1">
+                            <span>Progres Terjawab</span>
+                            <span id="stat-progress-text" class="text-blue-700">0/30</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="stat-progress-bar" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Baris 2: Filter Bentuk Soal, Filter Elemen, Filter Status & Mode Tampil -->
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <!-- Filter Bentuk Soal -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase mr-1 shrink-0">Bentuk:</span>
+                    <button onclick="setTypeFilter('all')" id="filter-type-all" class="type-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm shrink-0 transition-all">
+                        Semua (30)
+                    </button>
+                    <button onclick="setTypeFilter('pg')" id="filter-type-pg" class="type-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 transition-all">
+                        PG (15)
+                    </button>
+                    <button onclick="setTypeFilter('bs')" id="filter-type-bs" class="type-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 transition-all">
+                        B/S (5)
+                    </button>
+                    <button onclick="setTypeFilter('matching')" id="filter-type-matching" class="type-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 transition-all">
+                        Menjodohkan (5)
+                    </button>
+                    <button onclick="setTypeFilter('essay')" id="filter-type-essay" class="type-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 transition-all">
+                        Uraian (5)
+                    </button>
+                </div>
+
+                <!-- Filter Elemen + Filter Status + Mode Tampil -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Elemen -->
+                    <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                        <button onclick="setElemenFilter('all')" id="filter-elemen-all" class="elemen-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-900 shadow-sm">Semua Elemen</button>
+                        <button onclick="setElemenFilter('Geometri')" id="filter-elemen-Geometri" class="elemen-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900">Geometri</button>
+                        <button onclick="setElemenFilter('Pengukuran')" id="filter-elemen-Pengukuran" class="elemen-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900">Pengukuran</button>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                        <button onclick="setStatusFilter('all')" id="filter-status-all" class="status-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-900 shadow-sm">Semua</button>
+                        <button onclick="setStatusFilter('unanswered')" id="filter-status-unanswered" class="status-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900">Belum</button>
+                        <button onclick="setStatusFilter('needs_fix')" id="filter-status-needs_fix" class="status-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-amber-700 hover:text-amber-900">Perbaiki</button>
+                        <button onclick="setStatusFilter('tuntas')" id="filter-status-tuntas" class="status-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-emerald-700 hover:text-emerald-900">Tuntas</button>
+                    </div>
+
+                    <!-- Mode Tampil -->
+                    <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                        <button onclick="setViewMode('single')" id="view-mode-single" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white shadow-sm">1 Soal</button>
+                        <button onclick="setViewMode('all')" id="view-mode-all" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900">Semua</button>
+                    </div>
+
+                    <a href="#final-report-section" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-xs shadow-sm transition-all">
+                        📊 Rapor
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- KONTEN UTAMA: PETA NOMOR SOAL (1-30) & AREA PENGERJAAN                -->
+    <!-- ===================================================================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- KOLOM KIRI: PETA NOMOR 1-30 & PANDUAN SKOR -->
+            <aside class="no-print lg:col-span-4 xl:col-span-3 lg:sticky lg:top-36 space-y-4">
+                <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="font-display font-extrabold text-sm text-slate-900">🗺️ Peta Nomor (1–30)</h2>
+                        <span id="filtered-count-label" class="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">30 soal</span>
+                    </div>
+
+                    <div id="question-nav-grid" class="grid grid-cols-6 sm:grid-cols-10 lg:grid-cols-5 gap-2">
+                        <!-- Dirender via JS -->
+                    </div>
+
+                    <div class="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-3 gap-1.5 text-[11px] font-semibold">
+                        <div class="flex items-center gap-1.5 text-slate-600">
+                            <span class="w-3 h-3 rounded bg-slate-200 border border-slate-300 inline-block shrink-0"></span>
+                            <span>Belum</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-amber-800">
+                            <span class="w-3 h-3 rounded bg-amber-400 inline-block shrink-0"></span>
+                            <span>Perbaiki</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-emerald-800">
+                            <span class="w-3 h-3 rounded bg-emerald-500 inline-block shrink-0"></span>
+                            <span>Tuntas</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Komposisi Bobot & Aturan Hint -->
+                <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white rounded-3xl p-5 shadow-md space-y-3">
+                    <div class="font-display font-bold text-sm text-amber-300 flex items-center gap-2">
+                        <span>📐</span>
+                        <span>Komposisi & Aturan Poin</span>
+                    </div>
+                    <div class="text-xs text-slate-200 space-y-1 font-mono bg-white/10 p-3 rounded-2xl">
+                        <div>• 15 PG × 2 poin = 30 poin</div>
+                        <div>• 5 B/S × 3 poin = 15 poin</div>
+                        <div>• 5 Jodoh × 4 poin = 20 poin</div>
+                        <div>• 5 Uraian × 7 poin = 35 poin</div>
+                        <div class="pt-1 border-t border-white/20 font-bold text-emerald-300">Total Maksimal = 100 Poin</div>
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        💡 <strong>Hint Bertahap:</strong> Petunjuk terkunci sebelum kamu mencoba menjawab. Jika jawaban belum tepat, Hint otomatis terbuka dan kamu bisa memperbaikinya hingga meraih poin penuh!
+                    </p>
+                </div>
+            </aside>
+
+            <!-- KOLOM KANAN: AREA SOAL -->
+            <section class="lg:col-span-8 xl:col-span-9 space-y-5">
+                <div id="empty-filter-state" class="hidden bg-white rounded-3xl p-10 border border-slate-200 text-center space-y-3">
+                    <div class="text-4xl">🔍</div>
+                    <h3 class="font-display font-extrabold text-lg text-slate-900">Tidak Ada Soal yang Cocok</h3>
+                    <p class="text-sm text-slate-500 max-w-md mx-auto">
+                        Tidak ditemukan nomor soal pada kombinasi filter Bentuk Soal, Elemen, dan Status yang dipilih.
+                    </p>
+                    <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs">
+                        Tampilkan Semua 30 Soal
+                    </button>
+                </div>
+
+                <div id="questions-render-area" class="space-y-6">
+                    <!-- Kartu Soal Dirender via JS -->
+                </div>
+
+                <!-- Navigasi Bawah (Mode 1 Soal) -->
+                <div id="single-mode-footer-nav" class="no-print flex items-center justify-between gap-3 pt-2">
+                    <button onclick="navigateQuestion(-1)" id="btn-prev-q" class="px-5 py-3 rounded-2xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 font-display font-bold text-xs sm:text-sm shadow-sm transition-all disabled:opacity-40">
+                        ← Soal Sebelumnya
+                    </button>
+
+                    <a href="#final-report-section" class="px-5 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-display font-bold text-xs sm:text-sm transition-all">
+                        📊 Lihat Rapor Nilai
+                    </a>
+
+                    <button onclick="navigateQuestion(1)" id="btn-next-q" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-xs sm:text-sm shadow-md transition-all disabled:opacity-40">
+                        Soal Selanjutnya →
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- BAGIAN BAWAH: RAPOR HASIL LATIHAN ASAS (LIVE UPDATE & CETAK)          -->
+        <!-- ===================================================================== -->
+        <section id="final-report-section" class="bg-white rounded-3xl p-6 sm:p-9 border-2 border-indigo-200 shadow-lg space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Asesmen Sumatif Akhir Semester Ganjil • SMP Kabupaten Batang</span>
+                    <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1">
+                        Rapor Hasil Latihan Matematika Kelas VIII
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                        Nama Siswa: <strong id="report-name-display" class="text-slate-900">Siswa Kelas VIII</strong> • Kelas: <strong id="report-class-display" class="text-slate-900">VIII</strong> • Tahun Ajaran 2026/2027
+                    </p>
+                </div>
+
+                <div class="bg-gradient-to-br from-blue-700 to-indigo-600 text-white px-6 py-4 rounded-2xl shadow-md text-right self-start sm:self-auto">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-blue-100">Total Skor Akhir</div>
+                    <div class="font-mono font-extrabold text-3xl sm:text-4xl leading-none mt-1">
+                        <span id="report-score-big">0</span><span class="text-base font-semibold text-blue-200">/100</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Predikat Capaian -->
+            <div id="report-predicate-banner" class="p-5 rounded-2xl border-2 bg-amber-50 border-amber-300 text-amber-950 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+                <div id="report-predicate-icon" class="text-4xl shrink-0">🚀</div>
+                <div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider opacity-75">Predikat Kesiapan ASAS</div>
+                    <h3 id="report-predicate-title" class="font-display font-extrabold text-lg sm:text-xl mt-0.5">Terus Berlatih • Selesaikan & Perbaiki Soal</h3>
+                    <p id="report-predicate-desc" class="text-xs sm:text-sm mt-1 leading-relaxed">
+                        Kerjakan seluruh 30 soal di atas dan manfaatkan fitur Hint untuk memperbaiki soal yang belum tuntas.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Rincian Skor Per Bentuk Soal & Per Elemen -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Kolom 1: Rincian Per Bentuk Soal -->
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3.5">
+                    <h3 class="font-display font-extrabold text-base text-slate-900">📋 Rincian Skor Per Bentuk Soal</h3>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span>A. Pilihan Ganda (15 Soal × 2 Poin)</span>
+                            <span id="rep-pg-score" class="font-mono text-indigo-700">0 / 30 poin</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="rep-pg-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span>B. Benar / Salah (5 Soal × 3 Poin)</span>
+                            <span id="rep-bs-score" class="font-mono text-sky-700">0 / 15 poin</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="rep-bs-bar" class="h-full bg-sky-600 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span>C. Menjodohkan (5 Soal × 4 Poin)</span>
+                            <span id="rep-match-score" class="font-mono text-teal-700">0 / 20 poin</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="rep-match-bar" class="h-full bg-teal-600 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span>D. Uraian Terstruktur (5 Soal × 7 Poin)</span>
+                            <span id="rep-essay-score" class="font-mono text-emerald-700">0 / 35 poin</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="rep-essay-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom 2: Rincian Per Elemen CP -->
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-4">
+                    <h3 class="font-display font-extrabold text-base text-slate-900">📐 Penguasaan Per Elemen Capaian Pembelajaran</h3>
+
+                    <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2">
+                        <div class="flex justify-between text-xs sm:text-sm font-bold">
+                            <span class="text-blue-900">1. Elemen Geometri (18 Soal • 57 Poin)</span>
+                            <span id="rep-geo-score" class="font-mono text-blue-700">0 / 57 poin (0%)</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500">Mencakup: Garis dan Sudut, Teorema Pythagoras, serta Segitiga dan Segiempat.</p>
+                        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="rep-geo-bar" class="h-full bg-blue-600 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2">
+                        <div class="flex justify-between text-xs sm:text-sm font-bold">
+                            <span class="text-emerald-900">2. Elemen Pengukuran (12 Soal • 43 Poin)</span>
+                            <span id="rep-ukur-score" class="font-mono text-emerald-700">0 / 43 poin (0%)</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500">Mencakup: Lingkaran dan Bangun Ruang Sisi Datar (Kubus, Balok, Prisma, Limas).</p>
+                        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="rep-ukur-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daftar Nomor yang Masih Perlu Diperbaiki -->
+            <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <h4 class="font-display font-bold text-sm sm:text-base text-amber-950">
+                        🛠️ Daftar Nomor Soal yang Belum Tuntas / Perlu Diperbaiki
+                    </h4>
+                    <span id="rep-pending-badge" class="px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-950 text-xs font-bold">30 soal</span>
+                </div>
+                <div id="rep-pending-list" class="flex flex-wrap gap-2">
+                    <!-- Tombol lompat ke nomor soal -->
+                </div>
+            </div>
+
+            <!-- Tombol Cetak & Reset -->
+            <div class="no-print pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <button onclick="requestResetConfirmation()" id="btn-reset-request" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-display font-bold text-xs sm:text-sm transition-all">
+                    🔄 Reset Semua Jawaban & Skor
+                </button>
+
+                <div id="reset-confirm-box" class="hidden flex items-center gap-2 bg-rose-50 border border-rose-300 px-4 py-2 rounded-2xl">
+                    <span class="text-xs font-bold text-rose-900">Yakin hapus semua progres?</span>
+                    <button onclick="executeResetAll()" class="px-3 py-1 rounded-xl bg-rose-600 text-white text-xs font-bold">Ya, Reset</button>
+                    <button onclick="cancelResetConfirmation()" class="px-3 py-1 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold">Batal</button>
+                </div>
+
+                <button onclick="window.print()" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-xs sm:text-sm shadow-md transition-all">
+                    🖨️ Cetak Rapor / Simpan PDF
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT: BANK 30 SOAL ASAS MATEMATIKA KELAS VIII & PENILAIAN       -->
+    <!-- ===================================================================== -->
+    <script>
+        // =========================================================================
+        // 1. ILUSTRASI SVG GEOMETRIS UNTUK SOAL VISUAL (NO. 14, 21, 26, 28)
+        // =========================================================================
+        const svgCubeNet = `
+            <div class="my-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col items-center">
+                <svg viewBox="0 0 260 185" class="w-full max-w-xs h-auto" aria-label="Jaring-jaring kubus bernomor 1 sampai 6">
+                    <!-- Baris 1: Persegi 1 di kolom 2 -->
+                    <rect x="75" y="10" width="45" height="45" fill="#e0e7ff" stroke="#3730a3" stroke-width="2"/>
+                    <text x="97.5" y="38" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="16" fill="#1e1b4b">1</text>
+
+                    <!-- Baris 2: Persegi 2, 3, 4, 5 berderet horizontal -->
+                    <rect x="30" y="55" width="45" height="45" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/>
+                    <text x="52.5" y="83" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="16" fill="#78350f">2</text>
+
+                    <rect x="75" y="55" width="45" height="45" fill="#e0e7ff" stroke="#3730a3" stroke-width="2"/>
+                    <text x="97.5" y="83" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="16" fill="#1e1b4b">3</text>
+
+                    <rect x="120" y="55" width="45" height="45" fill="#e0e7ff" stroke="#3730a3" stroke-width="2"/>
+                    <text x="142.5" y="83" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="16" fill="#1e1b4b">4</text>
+
+                    <rect x="165" y="55" width="45" height="45" fill="#e0e7ff" stroke="#3730a3" stroke-width="2"/>
+                    <text x="187.5" y="83" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="16" fill="#1e1b4b">5</text>
+
+                    <!-- Baris 3: Persegi 6 di kolom 3 -->
+                    <rect x="120" y="100" width="45" height="45" fill="#e0e7ff" stroke="#3730a3" stroke-width="2"/>
+                    <text x="142.5" y="128" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="16" fill="#1e1b4b">6</text>
+
+                    <text x="130" y="170" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#475569">Gambar Jaring-Jaring Kubus (Persegi 2 = Alas)</text>
+                </svg>
+            </div>
+        `;
+
+        const svgParallelLines = `
+            <div class="my-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col items-center">
+                <svg viewBox="0 0 320 200" class="w-full max-w-sm h-auto" aria-label="Dua garis sejajar m dan n dipotong garis transversal k">
+                    <!-- Garis sejajar m dan n -->
+                    <line x1="25" y1="65" x2="295" y2="65" stroke="#1d4ed8" stroke-width="2.5"/>
+                    <line x1="25" y1="140" x2="295" y2="140" stroke="#1d4ed8" stroke-width="2.5"/>
+                    <!-- Tanda sejajar -->
+                    <polyline points="265,60 273,65 265,70" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+                    <polyline points="265,135 273,140 265,145" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+                    <text x="285" y="57" font-family="Inter, sans-serif" font-weight="700" font-size="13" fill="#1e3a8a">m</text>
+                    <text x="285" y="132" font-family="Inter, sans-serif" font-weight="700" font-size="13" fill="#1e3a8a">n</text>
+
+                    <!-- Garis transversal k -->
+                    <line x1="95" y1="185" x2="215" y2="15" stroke="#dc2626" stroke-width="2.5"/>
+                    <text x="220" y="24" font-family="Inter, sans-serif" font-weight="700" font-size="13" fill="#991b1b">k</text>
+
+                    <!-- Label sudut pada garis m (perpotongan di x=180, y=65) -->
+                    <text x="155" y="55" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12" fill="#0f172a">∠1</text>
+                    <text x="193" y="55" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12" fill="#0f172a">∠2</text>
+                    <text x="184" y="82" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12" fill="#0f172a">∠3</text>
+                    <text x="145" y="82" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12" fill="#0f172a">∠4</text>
+
+                    <!-- Label sudut pada garis n (perpotongan di x=127, y=140) -->
+                    <text x="103" y="130" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12" fill="#0f172a">∠5</text>
+                    <text x="140" y="130" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12" fill="#0f172a">∠6</text>
+                    <text x="131" y="157" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12" fill="#0f172a">∠7</text>
+                    <text x="92" y="157" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12" fill="#0f172a">∠8</text>
+                </svg>
+            </div>
+        `;
+
+        const svgExteriorAngleTriangle = `
+            <div class="my-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col items-center">
+                <svg viewBox="0 0 340 190" class="w-full max-w-sm h-auto" aria-label="Segitiga ABC dengan sudut luar ACD sebesar 130 derajat">
+                    <!-- Segitiga ABC dan perpanjangan BC ke D -->
+                    <polygon points="115,35 45,145 215,145" fill="#e0e7ff" stroke="#312e81" stroke-width="2.5"/>
+                    <line x1="215" y1="145" x2="310" y2="145" stroke="#312e81" stroke-width="2.5"/>
+
+                    <!-- Busur sudut luar ACD -->
+                    <path d="M 193,115 A 36,36 0 0,1 251,145" fill="rgba(245, 158, 11, 0.25)" stroke="#d97706" stroke-width="2"/>
+
+                    <!-- Titik sudut -->
+                    <text x="115" y="25" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13" fill="#1e1b4b">A</text>
+                    <text x="33" y="150" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13" fill="#1e1b4b">B</text>
+                    <text x="215" y="163" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13" fill="#1e1b4b">C</text>
+                    <text x="318" y="150" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13" fill="#1e1b4b">D</text>
+
+                    <!-- Keterangan Sudut -->
+                    <text x="118" y="68" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="11" fill="#1e3a8a">(2x + 10)°</text>
+                    <text x="95" y="135" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="11" fill="#1e3a8a">(3x - 5)°</text>
+                    <text x="255" y="122" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="800" font-size="12" fill="#b45309">130°</text>
+                </svg>
+            </div>
+        `;
+
+        const svgShadedSquareCircles = `
+            <div class="my-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col items-center">
+                <svg viewBox="0 0 260 205" class="w-full max-w-xs h-auto" aria-label="Persegi ABCD bersisi 14 cm dengan dua setengah lingkaran putih di sisi kiri dan kanan">
+                    <!-- Persegi diarsir (biru lembut dengan pola garis) -->
+                    <defs>
+                        <pattern id="diagonalHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                            <line x1="0" y1="0" x2="0" y2="8" stroke="#3b82f6" stroke-width="2.5" />
+                        </pattern>
+                    </defs>
+                    <rect x="60" y="25" width="140" height="140" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.5"/>
+                    <rect x="60" y="25" width="140" height="140" fill="url(#diagonalHatch)" opacity="0.55"/>
+
+                    <!-- Setengah lingkaran kiri (pusat 60,95, r=70) -->
+                    <path d="M 60,25 A 70,70 0 0,1 60,165 Z" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+                    <!-- Setengah lingkaran kanan (pusat 200,95, r=70) -->
+                    <path d="M 200,25 A 70,70 0 0,0 200,165 Z" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+
+                    <!-- Label Titik & Ukuran -->
+                    <text x="48" y="22" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13" fill="#0f172a">D</text>
+                    <text x="206" y="22" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13" fill="#0f172a">C</text>
+                    <text x="48" y="176" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13" fill="#0f172a">A</text>
+                    <text x="206" y="176" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="13" fill="#0f172a">B</text>
+                    <text x="130" y="188" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="12" fill="#1e3a8a">14 cm</text>
+                </svg>
+            </div>
+        `;
+
+        // =========================================================================
+        // 2. BANK 30 SOAL ASAS GANJIL MATEMATIKA KELAS VIII (KISI-KISI BATANG)
+        // =========================================================================
+        const questionsData = [
+            // ---------------------------------------------------------------------
+            // A. PILIHAN GANDA (NO. 1 - 15 @ 2 POIN = 30 POIN)
+            // ---------------------------------------------------------------------
+            {
+                id: 1,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                elemen: 'Geometri',
+                materi: 'Garis dan Sudut',
+                points: 2,
+                indicator: 'Murid dapat mengidentifikasi jenis-jenis sudut berdasarkan besar sudutnya.',
+                question: 'Sebuah sudut terbentuk dari putaran jarum pengukur sebesar <strong>240°</strong>. Berdasarkan ukuran besar sudutnya, jenis sudut tersebut termasuk kategori...',
+                options: [
+                    'Sudut tumpul (antara 90° dan 180°)',
+                    'Sudut lurus (tepat 180°)',
+                    'Sudut refleks (antara 180° dan 360°)',
+                    'Sudut lancip (kurang dari 90°)'
+                ],
+                correctIndex: 2,
+                hint: 'Perhatikan rentang ukuran sudut: 0°–90° (lancip), 90° (siku-siku), 90°–180° (tumpul), 180° (lurus), dan 180°–360° (refleks). Di rentang mana 240° berada?',
+                explanation: 'Karena 180° < 240° < 360°, maka sudut yang besarnya 240° disebut sudut refleks.'
+            },
+            {
+                id: 2,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                elemen: 'Geometri',
+                materi: 'Garis dan Sudut',
+                points: 2,
+                indicator: 'Murid dapat menentukan hubungan antar sudut pada dua garis berpotongan.',
+                question: 'Dua garis lurus saling berpotongan sehingga membentuk dua sudut yang saling <strong>bertolak belakang</strong> dengan besar masing-masing <strong>(3x + 15)°</strong> dan <strong>(5x - 25)°</strong>. Besar pelurus dari sudut tersebut adalah...',
+                options: [
+                    '20°',
+                    '75°',
+                    '105°',
+                    '120°'
+                ],
+                correctIndex: 2,
+                hint: 'Dua sudut yang saling bertolak belakang memiliki besar yang SAMA: 3x + 15 = 5x - 25. Cari nilai x dulu, hitung besar sudutnya, lalu kurangkan dari 180° untuk mencari pelurusnya.',
+                explanation: 'Sudut bertolak belakang sama besar: 3x + 15 = 5x - 25 → 2x = 40 → x = 20. Besar sudut = 3(20) + 15 = 75°. Pelurusnya = 180° - 75° = 105°.'
+            },
+            {
+                id: 3,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                elemen: 'Geometri',
+                materi: 'Garis dan Sudut',
+                points: 2,
+                indicator: 'Murid dapat menentukan sudut yang belum diketahui pada segitiga.',
+                question: 'Perbandingan besar ketiga sudut dalam sebuah segitiga adalah <strong>2 : 3 : 4</strong>. Besar sudut terbesar pada segitiga tersebut adalah...',
+                options: [
+                    '40°',
+                    '60°',
+                    '80°',
+                    '100°'
+                ],
+                correctIndex: 2,
+                hint: 'Jumlah ketiga sudut dalam segitiga selalu 180°. Jumlah angka perbandingan = 2 + 3 + 4 = 9. Sudut terbesar memiliki bagian perbandingan 4/9 dari 180°.',
+                explanation: 'Jumlah perbandingan = 2 + 3 + 4 = 9. Sudut terbesar = (4/9) × 180° = 80°.'
+            },
+            {
+                id: 4,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                elemen: 'Geometri',
+                materi: 'Teorema Pythagoras',
+                points: 2,
+                indicator: 'Murid dapat menentukan bilangan tripel Pythagoras.',
+                question: 'Di antara kelompok tiga bilangan berikut ini, manakah yang merupakan <strong>tripel Pythagoras</strong>?',
+                options: [
+                    '(7, 24, 25)',
+                    '(8, 15, 18)',
+                    '(9, 12, 16)',
+                    '(10, 24, 27)'
+                ],
+                correctIndex: 0,
+                hint: 'Syarat tripel Pythagoras: kuadrat bilangan terbesar sama dengan jumlah kuadrat dua bilangan lainnya (a² + b² = c²). Uji 7² + 24² = 49 + 576 = 625.',
+                explanation: '7² + 24² = 49 + 576 = 625, dan 25² = 625. Karena a² + b² = c², maka (7, 24, 25) adalah tripel Pythagoras.'
+            },
+            {
+                id: 5,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                elemen: 'Geometri',
+                materi: 'Teorema Pythagoras',
+                points: 2,
+                indicator: 'Murid dapat menentukan jarak dua titik pada koordinat Kartesius.',
+                question: 'Diketahui koordinat titik <strong>A(-3, 2)</strong> dan titik <strong>B(5, 8)</strong> pada bidang koordinat Kartesius. Jarak antara titik A dan titik B adalah...',
+                options: [
+                    '6 satuan',
+                    '8 satuan',
+                    '10 satuan',
+                    '14 satuan'
+                ],
+                correctIndex: 2,
+                hint: 'Gunakan rumus jarak: d = √[(x₂ - x₁)² + (y₂ - y₁)²]. Selisih x = 5 - (-3) = 8 satuan, dan selisih y = 8 - 2 = 6 satuan.',
+                explanation: 'Jarak AB = √[(5 - (-3))² + (8 - 2)²] = √[8² + 6²] = √[64 + 36] = √100 = 10 satuan.'
+            },
+            {
+                id: 6,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                elemen: 'Geometri',
+                materi: 'Teorema Pythagoras',
+                points: 2,
+                indicator: 'Murid dapat mengklasifikasikan jenis-jenis segitiga berdasarkan panjang sisinya.',
+                question: 'Sebuah segitiga memiliki panjang sisi masing-masing <strong>8 cm, 11 cm, dan 15 cm</strong>. Berdasarkan hubungan panjang sisi-sisinya, segitiga tersebut termasuk jenis...',
+                options: [
+                    'Segitiga siku-siku',
+                    'Segitiga lancip',
+                    'Segitiga tumpul',
+                    'Segitiga sama kaki'
+                ],
+                correctIndex: 2,
+                hint: 'Bandingkan c² dengan a² + b² (dengan c = 15 sisi terpanjang). Hitung 8² + 11² = 64 + 121 = 185, sedangkan 15² = 225. Jika a² + b² < c², jenis segitiganya adalah...',
+                explanation: '8² + 11² = 64 + 121 = 185, sedangkan 15² = 225. Karena a² + b² < c² (185 < 225), maka segitiga tersebut adalah segitiga tumpul.'
+            },
+            {
+                id: 7,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                elemen: 'Geometri',
+                materi: 'Segitiga dan Segiempat',
+                points: 2,
+                indicator: 'Murid dapat menyelesaikan masalah kontekstual keliling segiempat.',
+                question: 'Sebuah taman sekolah berbentuk persegi panjang dengan ukuran panjang <strong>24 m</strong> dan lebar <strong>16 m</strong>. Di sekeliling taman tersebut akan dipasang pagar kawat sebanyak <strong>3 lapis</strong>. Panjang minimal kawat yang dibutuhkan adalah...',
+                options: [
+                    '80 meter',
+                    '160 meter',
+                    '240 meter',
+                    '384 meter'
+                ],
+                correctIndex: 2,
+                hint: 'Hitung keliling 1 putaran persegi panjang terlebih dahulu: K = 2 × (p + l), kemudian kalikan dengan 3 lapis kawat.',
+                explanation: 'Keliling taman = 2 × (24 + 16) = 2 × 40 = 80 m. Karena dipasang 3 lapis kawat, panjang kawat = 3 × 80 m = 240 meter.'
+            },
+            {
+                id: 8,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                elemen: 'Geometri',
+                materi: 'Segitiga dan Segiempat',
+                points: 2,
+                indicator: 'Murid dapat menyelesaikan masalah kontekstual luas segiempat.',
+                question: 'Lantai ruang kelas VIII berbentuk persegi panjang berukuran <strong>8 m × 6 m</strong> akan dipasang ubin keramik berbentuk persegi dengan ukuran sisi <strong>40 cm × 40 cm</strong>. Banyak ubin yang dibutuhkan untuk menutup seluruh lantai tersebut adalah...',
+                options: [
+                    '120 buah',
+                    '240 buah',
+                    '300 buah',
+                    '480 buah'
+                ],
+                correctIndex: 2,
+                hint: 'Ubah ukuran lantai menjadi sentimeter terlebih dahulu: 8 m = 800 cm dan 6 m = 600 cm. Lalu bagi Luas Lantai (cm²) dengan Luas 1 Ubin (40 × 40 cm²).',
+                explanation: 'Luas lantai = 800 cm × 600 cm = 480.000 cm². Luas 1 ubin = 40 cm × 40 cm = 1.600 cm². Banyak ubin = 480.000 ÷ 1.600 = 300 buah.'
+            },
+            {
+                id: 9,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                elemen: 'Geometri',
+                materi: 'Segitiga dan Segiempat',
+                points: 2,
+                indicator: 'Murid dapat menentukan keliling segiempat diketahui luasnya.',
+                question: 'Sebuah belah ketupat memiliki luas <strong>96 cm²</strong> dan panjang salah satu diagonalnya adalah <strong>16 cm</strong>. Keliling belah ketupat tersebut adalah...',
+                options: [
+                    '20 cm',
+                    '32 cm',
+                    '40 cm',
+                    '48 cm'
+                ],
+                correctIndex: 2,
+                hint: 'Cari diagonal kedua dari rumus Luas = ½ × d₁ × d₂ → 96 = ½ × 16 × d₂ → d₂ = 12 cm. Setengah diagonalnya adalah 8 cm dan 6 cm, sehingga sisi miringnya = √(8² + 6²) = 10 cm.',
+                explanation: '96 = ½ × 16 × d₂ → d₂ = 12 cm. Diagonal berpotongan tegak lurus membagi dua sama panjang (8 cm dan 6 cm), sehingga panjang sisi s = √(8² + 6²) = 10 cm. Keliling = 4 × 10 = 40 cm.'
+            },
+            {
+                id: 10,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                elemen: 'Pengukuran',
+                materi: 'Lingkaran',
+                points: 2,
+                indicator: 'Murid dapat menentukan keliling dan luas lingkaran.',
+                question: 'Sebuah taman hias berbentuk <strong>setengah lingkaran</strong> memiliki panjang diameter <strong>28 meter</strong> (π = 22/7). Keliling taman hias tersebut adalah...',
+                options: [
+                    '44 meter',
+                    '58 meter',
+                    '72 meter',
+                    '88 meter'
+                ],
+                correctIndex: 2,
+                hint: 'Hati-hati! Keliling bangun setengah lingkaran tertutup terdiri dari panjang busur setengah lingkaran (½ × π × d) DITAMBAH panjang garis diameternya (+ d).',
+                explanation: 'Keliling = (½ × 22/7 × 28) + 28 = 44 + 28 = 72 meter.'
+            },
+            {
+                id: 11,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                elemen: 'Pengukuran',
+                materi: 'Lingkaran',
+                points: 2,
+                indicator: 'Murid dapat menentukan sudut pusat dan sudut keliling pada lingkaran.',
+                question: 'Pada sebuah lingkaran berpusat di O, sudut pusat <strong>∠AOB</strong> dan sudut keliling <strong>∠ACB</strong> menghadap busur AB yang sama. Jika jumlah besar kedua sudut tersebut adalah <strong>∠AOB + ∠ACB = 108°</strong>, maka besar sudut pusat <strong>∠AOB</strong> adalah...',
+                options: [
+                    '36°',
+                    '54°',
+                    '72°',
+                    '90°'
+                ],
+                correctIndex: 2,
+                hint: 'Ingat sifat sudut lingkaran: besar sudut pusat = 2 kali sudut keliling yang menghadap busur yang sama (∠AOB = 2 × ∠ACB). Jadi 2∠ACB + ∠ACB = 108°.',
+                explanation: 'Misal ∠ACB = y, maka ∠AOB = 2y. Sehingga 2y + y = 108° → 3y = 108° → y = 36°. Maka besar sudut pusat ∠AOB = 2 × 36° = 72°.'
+            },
+            {
+                id: 12,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                elemen: 'Pengukuran',
+                materi: 'Lingkaran',
+                points: 2,
+                indicator: 'Murid dapat menentukan panjang busur lingkaran.',
+                question: 'Sebuah lingkaran memiliki panjang jari-jari <strong>21 cm</strong> (π = 22/7). Panjang busur lingkaran di hadapan sudut pusat <strong>120°</strong> adalah...',
+                options: [
+                    '22 cm',
+                    '44 cm',
+                    '66 cm',
+                    '132 cm'
+                ],
+                correctIndex: 1,
+                hint: 'Gunakan rumus Panjang Busur = (α / 360°) × 2 × π × r = (120° / 360°) × 2 × (22/7) × 21.',
+                explanation: 'Panjang busur = (120°/360°) × 2 × (22/7) × 21 = (1/3) × 132 = 44 cm.'
+            },
+            {
+                id: 13,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                elemen: 'Pengukuran',
+                materi: 'Bangun Ruang Sisi Datar',
+                points: 2,
+                indicator: 'Murid dapat menyebutkan sifat-sifat atau unsur-unsur kubus, balok, prisma, dan limas.',
+                question: 'Banyaknya <strong>sisi</strong> dan <strong>rusuk</strong> pada bangun ruang <strong>prisma segi-6 beraturan</strong> secara berturut-turut adalah...',
+                options: [
+                    '6 sisi dan 12 rusuk',
+                    '7 sisi dan 12 rusuk',
+                    '8 sisi dan 18 rusuk',
+                    '8 sisi dan 12 rusuk'
+                ],
+                correctIndex: 2,
+                hint: 'Untuk prisma segi-n: banyak sisi = n + 2 (alas, tutup, dan n sisi tegak), sedangkan banyak rusuk = 3n (rusuk alas, tutup, dan tegak). Substitusikan n = 6.',
+                explanation: 'Prisma segi-6 memiliki banyak sisi = 6 + 2 = 8 sisi, dan banyak rusuk = 3 × 6 = 18 rusuk.'
+            },
+            {
+                id: 14,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                elemen: 'Pengukuran',
+                materi: 'Bangun Ruang Sisi Datar',
+                points: 2,
+                indicator: 'Murid dapat memahami jaring-jaring kubus, balok, prisma, dan limas.',
+                question: `Perhatikan gambar jaring-jaring kubus berikut:${svgCubeNet}Jika persegi bernomor <strong>2</strong> ditetapkan sebagai <strong>alas kubus</strong>, maka persegi yang akan menjadi <strong>tutup atas kubus</strong> adalah nomor...`,
+                options: [
+                    '1',
+                    '4',
+                    '5',
+                    '6'
+                ],
+                correctIndex: 1,
+                hint: 'Bayangkan persegi nomor 2 tetap mendatar di bawah sebagai alas. Persegi 3 dilipat tegak ke kanan, lalu persegi 4 dilipat mendatar di bagian atas (melompati 1 persegi pada deretan lurus 2–3–4–5).',
+                explanation: 'Pada deretan mendatar 2–3–4–5, jika 2 adalah alas, maka 3 menjadi sisi kanan, 4 menjadi tutup atas, dan 5 menjadi sisi kiri.'
+            },
+            {
+                id: 15,
+                type: 'pg',
+                typeLabel: 'Pilihan Ganda',
+                elemen: 'Pengukuran',
+                materi: 'Bangun Ruang Sisi Datar',
+                points: 2,
+                indicator: 'Murid dapat menentukan volume gabungan kubus, balok, prisma, dan limas.',
+                question: 'Sebuah tugu peringatan berbentuk gabungan <strong>kubus</strong> dengan panjang rusuk <strong>10 cm</strong> dan sebuah <strong>limas segiempat</strong> yang berdiri tepat di atas tutup kubus. Jika tinggi limas tersebut adalah <strong>12 cm</strong>, maka volume gabungan bangun ruang tersebut adalah...',
+                options: [
+                    '1.120 cm³',
+                    '1.400 cm³',
+                    '1.600 cm³',
+                    '2.200 cm³'
+                ],
+                correctIndex: 1,
+                hint: 'Hitung dua volume lalu jumlahkan: V kubus = s³ = 10³ = 1.000 cm³, dan V limas = ⅓ × Luas Alas × tinggi = ⅓ × (10 × 10) × 12.',
+                explanation: 'V kubus = 10 × 10 × 10 = 1.000 cm³. V limas = ⅓ × 100 × 12 = 400 cm³. Volume gabungan = 1.000 + 400 = 1.400 cm³.'
+            },
+
+            // ---------------------------------------------------------------------
+            // B. BENAR / SALAH (NO. 16 - 20 @ 3 POIN = 15 POIN)
+            // ---------------------------------------------------------------------
+            {
+                id: 16,
+                type: 'bs',
+                typeLabel: 'Benar / Salah (B-S 1)',
+                elemen: 'Geometri',
+                materi: 'Garis dan Sudut',
+                points: 3,
+                indicator: 'Murid dapat menyelesaikan masalah kontekstual garis dan sudut.',
+                question: 'Perhatikan pernyataan berikut:<br><div class="my-2 p-3.5 rounded-xl bg-blue-50/80 border border-blue-200 font-medium text-slate-800">"Pada pukul <strong>03.30</strong>, besar sudut terkecil yang dibentuk oleh jarum pendek dan jarum panjang jam dinding adalah <strong>90°</strong>."</div>Tentukan apakah pernyataan di atas <strong>Benar</strong> atau <strong>Salah</strong>!',
+                correctBool: false,
+                hint: 'Ingat! Pada pukul 03.30, jarum panjang menunjuk tepat ke angka 6, tetapi jarum pendek sudah bergerak setengah jalan di antara angka 3 dan 4 (bergeser 15° melewati angka 3).',
+                explanation: 'Pernyataan tersebut SALAH. Pada pukul 03.30, jarum panjang di angka 6 (180°) dan jarum pendek di tengah-tengah 3 dan 4 (3 × 30° + 15° = 105°), sehingga sudut terkecilnya adalah 180° - 105° = 75°.'
+            },
+            {
+                id: 17,
+                type: 'bs',
+                typeLabel: 'Benar / Salah (B-S 2)',
+                elemen: 'Geometri',
+                materi: 'Garis dan Sudut',
+                points: 3,
+                indicator: 'Murid dapat menentukan besar sudut yang saling berpelurus.',
+                question: 'Perhatikan pernyataan berikut:<br><div class="my-2 p-3.5 rounded-xl bg-blue-50/80 border border-blue-200 font-medium text-slate-800">"Jika besar sudut A adalah <strong>(2x + 10)°</strong> dan besar pelurusnya adalah <strong>(3x + 20)°</strong>, maka besar sudut A adalah <strong>70°</strong>."</div>Tentukan apakah pernyataan di atas <strong>Benar</strong> atau <strong>Salah</strong>!',
+                correctBool: true,
+                hint: 'Jumlah dua sudut yang saling berpelurus adalah 180°: (2x + 10) + (3x + 20) = 180 → 5x + 30 = 180. Hitung nilai x, lalu masukkan ke (2x + 10)°.',
+                explanation: 'Pernyataan tersebut BENAR. 5x + 30 = 180 → 5x = 150 → x = 30. Maka besar sudut A = 2(30) + 10 = 70°.'
+            },
+            {
+                id: 18,
+                type: 'bs',
+                typeLabel: 'Benar / Salah (B-S 3)',
+                elemen: 'Geometri',
+                materi: 'Teorema Pythagoras',
+                points: 3,
+                indicator: 'Murid dapat menyelesaikan permasalahan kontekstual yang berhubungan dengan teorema Pythagoras.',
+                question: 'Perhatikan pernyataan berikut:<br><div class="my-2 p-3.5 rounded-xl bg-blue-50/80 border border-blue-200 font-medium text-slate-800">"Sebuah tangga sepanjang <strong>13 meter</strong> disandarkan pada dinding vertikal. Jika jarak ujung bawah tangga ke kaki dinding adalah <strong>5 meter</strong>, maka tinggi dinding yang dicapai ujung atas tangga adalah <strong>12 meter</strong>."</div>Tentukan apakah pernyataan di atas <strong>Benar</strong> atau <strong>Salah</strong>!',
+                correctBool: true,
+                hint: 'Tangga menjadi sisi miring (13 m) dan jarak alas (5 m). Gunakan Teorema Pythagoras: tinggi = √(13² - 5²).',
+                explanation: 'Pernyataan tersebut BENAR. Tinggi dinding = √(13² - 5²) = √(169 - 25) = √144 = 12 meter.'
+            },
+            {
+                id: 19,
+                type: 'bs',
+                typeLabel: 'Benar / Salah (B-S 4)',
+                elemen: 'Geometri',
+                materi: 'Segitiga dan Segiempat',
+                points: 3,
+                indicator: 'Murid dapat menentukan unsur segitiga diketahui luasnya.',
+                question: 'Perhatikan pernyataan berikut:<br><div class="my-2 p-3.5 rounded-xl bg-blue-50/80 border border-blue-200 font-medium text-slate-800">"Sebuah segitiga memiliki luas <strong>84 cm²</strong> dan panjang alas <strong>14 cm</strong>. Tinggi segitiga tersebut adalah <strong>6 cm</strong>."</div>Tentukan apakah pernyataan di atas <strong>Benar</strong> atau <strong>Salah</strong>!',
+                correctBool: false,
+                hint: 'Ingat rumus Luas Segitiga = ½ × alas × tinggi! Jangan lupa faktor ½: 84 = ½ × 14 × t → 84 = 7 × t.',
+                explanation: 'Pernyataan tersebut SALAH. Karena Luas = ½ × a × t, maka t = (2 × 84) ÷ 14 = 168 ÷ 14 = 12 cm (bukan 6 cm).'
+            },
+            {
+                id: 20,
+                type: 'bs',
+                typeLabel: 'Benar / Salah (B-S 5)',
+                elemen: 'Pengukuran',
+                materi: 'Lingkaran',
+                points: 3,
+                indicator: 'Murid dapat menentukan luas juring lingkaran.',
+                question: 'Perhatikan pernyataan berikut:<br><div class="my-2 p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 font-medium text-slate-800">"Luas juring lingkaran dengan panjang jari-jari <strong>14 cm</strong> dan sudut pusat <strong>90°</strong> (π = 22/7) adalah <strong>154 cm²</strong>."</div>Tentukan apakah pernyataan di atas <strong>Benar</strong> atau <strong>Salah</strong>!',
+                correctBool: true,
+                hint: 'Hitung dengan rumus Luas Juring = (90° / 360°) × π × r² = ¼ × (22/7) × 14 × 14.',
+                explanation: 'Pernyataan tersebut BENAR. Luas juring = (90°/360°) × (22/7) × 14 × 14 = ¼ × 616 = 154 cm².'
+            },
+
+            // ---------------------------------------------------------------------
+            // C. MENJODOHKAN (NO. 21 - 25 @ 4 POIN = 20 POIN)
+            // ---------------------------------------------------------------------
+            {
+                id: 21,
+                type: 'matching',
+                typeLabel: 'Menjodohkan 1',
+                elemen: 'Geometri',
+                materi: 'Garis dan Sudut',
+                points: 4,
+                indicator: 'Murid dapat menentukan hubungan antar sudut (garis sejajar & transversal).',
+                question: `Perhatikan gambar dua garis sejajar <strong>m // n</strong> yang dipotong oleh garis transversal <strong>k</strong> berikut:${svgParallelLines}Pasangkan setiap <strong>Pasangan Sudut</strong> di kolom kiri dengan <strong>Nama Hubungan Sudut</strong> yang paling tepat di kolom kanan!`,
+                pairs: [
+                    { left: '1. Pasangan ∠1 dan ∠5', right: 'Sudut Sehadap (besarnya sama)' },
+                    { left: '2. Pasangan ∠3 dan ∠5', right: 'Sudut Dalam Sepihak (jumlahnya 180°)' },
+                    { left: '3. Pasangan ∠4 dan ∠6', right: 'Sudut Dalam Berseberangan (besarnya sama)' }
+                ],
+                hint: 'Amati posisi terhadap garis transversal k: ∠1 dan ∠5 menghadap arah yang sama (kiri atas); ∠3 dan ∠5 sama-sama di dalam dan di sisi kanan garis k; ∠4 dan ∠6 berada di dalam namun berseberangan sisi garis k.',
+                explanation: '∠1 dan ∠5 adalah Sudut Sehadap; ∠3 dan ∠5 adalah Sudut Dalam Sepihak; ∠4 dan ∠6 adalah Sudut Dalam Berseberangan.'
+            },
+            {
+                id: 22,
+                type: 'matching',
+                typeLabel: 'Menjodohkan 2',
+                elemen: 'Geometri',
+                materi: 'Teorema Pythagoras',
+                points: 4,
+                indicator: 'Murid dapat menjelaskan hubungan panjang sisi segitiga siku-siku.',
+                question: 'Diketahui segitiga <strong>ABC siku-siku di titik B</strong> (sehingga sisi miringnya adalah <strong>AC</strong>). Pasangkan pernyataan di kolom kiri dengan rumus atau panjang sisi yang tepat di kolom kanan!',
+                pairs: [
+                    { left: '1. Rumus mencari panjang sisi miring AC', right: '√(AB² + BC²)' },
+                    { left: '2. Rumus mencari panjang sisi siku-siku AB', right: '√(AC² - BC²)' },
+                    { left: '3. Jika panjang AB = 9 cm dan BC = 12 cm, panjang AC', right: '15 cm' }
+                ],
+                hint: 'Karena siku-siku di B, AC adalah hipotenusa (sisi terpanjang). Mencari sisi miring menggunakan operasi penjumlahan kuadrat, sedangkan mencari sisi siku-siku menggunakan pengurangan kuadrat.',
+                explanation: 'AC = √(AB² + BC²); AB = √(AC² - BC²); dan jika AB = 9 cm, BC = 12 cm, maka AC = √(9² + 12²) = √(81 + 144) = √225 = 15 cm.'
+            },
+            {
+                id: 23,
+                type: 'matching',
+                typeLabel: 'Menjodohkan 3',
+                elemen: 'Geometri',
+                materi: 'Segitiga dan Segiempat',
+                points: 4,
+                indicator: 'Murid dapat menentukan luas dan unsur segiempat yang belum diketahui.',
+                question: 'Pasangkan setiap <strong>Permasalahan Bangun Segiempat</strong> di kolom kiri dengan <strong>Hasil Perhitungan</strong> yang tepat di kolom kanan!',
+                pairs: [
+                    { left: '1. Luas trapesium dengan sisi sejajar 10 cm & 16 cm serta tinggi 8 cm', right: '104 cm²' },
+                    { left: '2. Panjang diagonal lain layang-layang jika luasnya 120 cm² dan d₁ = 15 cm', right: '16 cm' },
+                    { left: '3. Luas jajargenjang dengan alas 18 cm dan tinggi 7 cm', right: '126 cm²' }
+                ],
+                hint: 'Gunakan rumus: L trapesium = ½ × (a + b) × t; L layang-layang = ½ × d₁ × d₂ → d₂ = (2 × L) ÷ d₁; L jajargenjang = alas × tinggi.',
+                explanation: '1) L trapesium = ½ × (10 + 16) × 8 = 104 cm²; 2) d₂ = (2 × 120) ÷ 15 = 16 cm; 3) L jajargenjang = 18 × 7 = 126 cm².'
+            },
+            {
+                id: 24,
+                type: 'matching',
+                typeLabel: 'Menjodohkan 4',
+                elemen: 'Pengukuran',
+                materi: 'Lingkaran',
+                points: 4,
+                indicator: 'Murid dapat menyelesaikan masalah kontekstual serta keliling dan luas lingkaran.',
+                question: 'Pasangkan setiap <strong>Soal Pengukuran Lingkaran</strong> di kolom kiri dengan <strong>Jawaban</strong> yang sesuai di kolom kanan!',
+                pairs: [
+                    { left: '1. Panjang lintasan roda berjari-jari 35 cm yang berputar 10 kali (π = 22/7)', right: '22 meter' },
+                    { left: '2. Luas lingkaran berdiameter 20 cm (π = 3,14)', right: '314 cm²' },
+                    { left: '3. Jari-jari lingkaran yang memiliki keliling 88 cm (π = 22/7)', right: '14 cm' }
+                ],
+                hint: '1) Keliling roda = 2 × (22/7) × 35 = 220 cm, dikali 10 putaran = 2.200 cm = 22 m. 2) Diameter 20 cm berarti jari-jari r = 10 cm, L = 3,14 × 10². 3) r = K ÷ (2π).',
+                explanation: '1) 10 × 220 cm = 2.200 cm = 22 meter; 2) L = 3,14 × 10² = 314 cm²; 3) r = 88 ÷ (2 × 22/7) = 14 cm.'
+            },
+            {
+                id: 25,
+                type: 'matching',
+                typeLabel: 'Menjodohkan 5',
+                elemen: 'Pengukuran',
+                materi: 'Bangun Ruang Sisi Datar',
+                points: 4,
+                indicator: 'Murid dapat menyebutkan unsur dan menentukan volume kubus, balok, prisma, dan limas.',
+                question: 'Pasangkan setiap <strong>Unsur atau Volume Bangun Ruang Sisi Datar</strong> di kolom kiri dengan <strong>Nilai yang Tepat</strong> di kolom kanan!',
+                pairs: [
+                    { left: '1. Banyak diagonal ruang pada sebuah balok', right: '4 buah' },
+                    { left: '2. Volume prisma segitiga dengan luas alas 24 cm² dan tinggi 10 cm', right: '240 cm³' },
+                    { left: '3. Volume limas persegi dengan panjang rusuk alas 6 cm dan tinggi 10 cm', right: '120 cm³' }
+                ],
+                hint: 'Balok memiliki 4 diagonal ruang yang melintang di dalam ruang. Volume prisma = Luas alas × tinggi, sedangkan Volume limas = ⅓ × Luas alas × tinggi.',
+                explanation: '1) Diagonal ruang balok = 4 buah; 2) V prisma = 24 × 10 = 240 cm³; 3) V limas = ⅓ × (6 × 6) × 10 = 120 cm³.'
+            },
+
+            // ---------------------------------------------------------------------
+            // D. URAIAN (NO. 26 - 30 @ 7 POIN = 35 POIN)
+            // ---------------------------------------------------------------------
+            {
+                id: 26,
+                type: 'essay',
+                typeLabel: 'Uraian 1',
+                elemen: 'Geometri',
+                materi: 'Garis dan Sudut',
+                points: 7,
+                indicator: 'Murid dapat menentukan sudut yang belum diketahui pada segitiga.',
+                question: `Perhatikan gambar segitiga ABC dengan perpanjangan sisi BC ke titik D sehingga membentuk sudut luar <strong>∠ACD = 130°</strong> berikut:${svgExteriorAngleTriangle}Jika besar <strong>∠BAC = (2x + 10)°</strong> dan <strong>∠ABC = (3x - 5)°</strong>, tuliskan langkah penyelesaianmu untuk menentukan:<br>a) Nilai <strong>x</strong><br>b) Besar <strong>∠BAC</strong><br>c) Besar <strong>∠ACB</strong>`,
+                placeholder: 'Tuliskan langkah perhitungan (a) nilai x, (b) besar ∠BAC, dan (c) besar ∠ACB secara runtut...',
+                keywords: ['25', '60', '50', '130', '180'],
+                minKeywords: 3,
+                sampleAnswer: 'a) Teorema sudut luar segitiga: ∠ACD = ∠BAC + ∠ABC\n   130° = (2x + 10)° + (3x - 5)°\n   130 = 5x + 5 → 5x = 125 → x = 25.\nb) Besar ∠BAC = 2(25) + 10 = 50 + 10 = 60°.\nc) Karena ∠ACB berpelurus dengan ∠ACD: ∠ACB = 180° - 130° = 50°.',
+                hint: 'Gunakan sifat sudut luar segitiga: besar sudut luar ∠ACD sama dengan jumlah dua sudut dalam yang tidak berpelurus dengannya: (2x + 10) + (3x - 5) = 130. Lalu ∠ACB = 180° - 130°.',
+                explanation: 'Dari persamaan 5x + 5 = 130 diperoleh x = 25. Dengan demikian, ∠BAC = 2(25) + 10 = 60°, dan sudut pelurusnya ∠ACB = 180° - 130° = 50°.'
+            },
+            {
+                id: 27,
+                type: 'essay',
+                typeLabel: 'Uraian 2',
+                elemen: 'Geometri',
+                materi: 'Teorema Pythagoras',
+                points: 7,
+                indicator: 'Murid dapat menjelaskan hubungan panjang sisi segitiga siku-siku dalam konteks jarak.',
+                question: 'Sebuah kapal nelayan berlayar dari pelabuhan <strong>A</strong> lurus ke arah <strong>timur sejauh 24 km</strong> menuju pelabuhan <strong>B</strong>, kemudian berbelok tegak lurus ke arah <strong>utara sejauh 18 km</strong> menuju pelabuhan <strong>C</strong>.<br>Jelaskan hubungan panjang sisi segitiga siku-siku yang terbentuk dari lintasan kapal tersebut dan hitunglah <strong>jarak terpendek dari pelabuhan A langsung ke pelabuhan C</strong>!',
+                placeholder: 'Tuliskan hubungan sisi-sisi segitiga siku-siku ABC dan langkah menghitung jarak terpendek AC...',
+                keywords: ['30', '576', '324', '900', 'siku-siku'],
+                minKeywords: 3,
+                sampleAnswer: 'Lintasan A → B (timur) dan B → C (utara) saling tegak lurus membentuk segitiga siku-siku ABC dengan sudut siku-siku di B, sehingga lintasan lurus AC merupakan sisi miring (hipotenusa).\nBerdasarkan Teorema Pythagoras:\nAC² = AB² + BC² = 24² + 18² = 576 + 324 = 900\nAC = √900 = 30 km.\nJadi, jarak terpendek dari pelabuhan A langsung ke pelabuhan C adalah 30 km.',
+                hint: 'Arah timur dan arah utara membentuk sudut siku-siku 90° di pelabuhan B. Jarak lurus AC adalah sisi miring (hipotenusa), sehingga AC = √(24² + 18²).',
+                explanation: 'Lintasan membentuk segitiga siku-siku ABC di B dengan sisi miring AC. AC = √(24² + 18²) = √(576 + 324) = √900 = 30 km.'
+            },
+            {
+                id: 28,
+                type: 'essay',
+                typeLabel: 'Uraian 3',
+                elemen: 'Geometri',
+                materi: 'Segitiga dan Segiempat',
+                points: 7,
+                indicator: 'Murid dapat menentukan luas daerah yang diarsir dari bangun datar gabungan.',
+                question: `Perhatikan gambar persegi ABCD dengan panjang sisi <strong>14 cm</strong> berikut:${svgShadedSquareCircles}Di dalam persegi tersebut terdapat <strong>dua buah setengah lingkaran putih</strong> berdiameter 14 cm yang bersinggungan tepat di tengah. Hitunglah <strong>luas daerah yang diarsir biru</strong> (π = 22/7) beserta langkah perhitungannya!`,
+                placeholder: 'Tuliskan langkah menghitung Luas Persegi, Luas Lingkaran, dan Luas Daerah yang Diarsir...',
+                keywords: ['196', '154', '42'],
+                minKeywords: 2,
+                sampleAnswer: '1) Luas persegi ABCD = s × s = 14 × 14 = 196 cm².\n2) Dua buah setengah lingkaran berdiameter 14 cm (jari-jari r = 7 cm) membentuk 1 lingkaran penuh:\n   Luas 1 lingkaran = π × r² = (22/7) × 7 × 7 = 154 cm².\n3) Luas daerah yang diarsir = Luas persegi - Luas lingkaran = 196 - 154 = 42 cm².',
+                hint: 'Gabungkan dua setengah lingkaran putih menjadi 1 lingkaran utuh dengan jari-jari r = 14 ÷ 2 = 7 cm. Kemudian kurangkan Luas Persegi (14 × 14) dengan Luas 1 Lingkaran tersebut.',
+                explanation: 'Luas persegi = 14 × 14 = 196 cm². Gabungan dua setengah lingkaran menjadi 1 lingkaran dengan r = 7 cm, luasnya = (22/7) × 7² = 154 cm². Luas daerah diarsir = 196 - 154 = 42 cm².'
+            },
+            {
+                id: 29,
+                type: 'essay',
+                typeLabel: 'Uraian 4',
+                elemen: 'Pengukuran',
+                materi: 'Lingkaran',
+                points: 7,
+                indicator: 'Murid dapat menyelesaikan masalah kontekstual yang berkaitan dengan lingkaran.',
+                question: 'Sebuah taman kota berbentuk lingkaran memiliki diameter <strong>42 meter</strong> (π = 22/7). Di sekeliling tepi taman tersebut akan ditanami pohon palem hias dengan jarak antar pohon <strong>3 meter</strong>. Jika harga 1 bibit pohon palem adalah <strong>Rp75.000,00</strong>, hitunglah secara berurutan:<br>a) Keliling taman kota tersebut<br>b) Banyak pohon palem yang dibutuhkan<br>c) Total biaya pembelian bibit pohon palem',
+                placeholder: 'Tuliskan langkah perhitungan (a) keliling taman, (b) banyak pohon, dan (c) total biaya...',
+                keywords: ['132', '44', '3.300.000'],
+                minKeywords: 2,
+                sampleAnswer: 'a) Keliling taman = π × d = (22/7) × 42 = 22 × 6 = 132 meter.\nb) Banyak pohon palem = Keliling ÷ jarak antar pohon = 132 ÷ 3 = 44 pohon.\nc) Total biaya = 44 × Rp75.000 = Rp3.300.000,00.',
+                hint: 'Hitung keliling lingkaran dulu dengan K = (22/7) × 42. Selanjutnya bagi keliling taman dengan jarak tanam 3 meter untuk memperoleh jumlah pohon, lalu kalikan dengan Rp75.000.',
+                explanation: 'Keliling = (22/7) × 42 = 132 m. Banyak pohon = 132 ÷ 3 = 44 pohon. Total biaya = 44 × Rp75.000 = Rp3.300.000,00.'
+            },
+            {
+                id: 30,
+                type: 'essay',
+                typeLabel: 'Uraian 5',
+                elemen: 'Pengukuran',
+                materi: 'Bangun Ruang Sisi Datar',
+                points: 7,
+                indicator: 'Murid dapat menyelesaikan masalah yang berkaitan dengan volume bangun ruang sisi datar.',
+                question: 'Sebuah akuarium kaca berbentuk balok memiliki ukuran panjang <strong>80 cm</strong>, lebar <strong>40 cm</strong>, dan tinggi <strong>50 cm</strong>. Saat ini akuarium tersebut baru terisi air sebanyak <strong>¾ bagian</strong>. Berapa <strong>liter</strong> air yang harus ditambahkan agar akuarium tersebut terisi penuh? (Ingat: 1 liter = 1.000 cm³)',
+                placeholder: 'Tuliskan langkah menghitung volume total akuarium, konversi ke liter, dan sisa bagian air yang harus ditambahkan...',
+                keywords: ['160.000', '160', '40'],
+                minKeywords: 2,
+                sampleAnswer: '1) Volume total akuarium = p × l × t = 80 × 40 × 50 = 160.000 cm³.\n2) Ubah ke liter (1 liter = 1.000 cm³): Volume total = 160.000 ÷ 1.000 = 160 liter.\n3) Bagian yang belum terisi = 1 - ¾ = ¼ bagian.\n   Air yang harus ditambahkan = ¼ × 160 liter = 40 liter.',
+                hint: 'Hitung Volume Balok = 80 × 40 × 50 dalam cm³, lalu bagi 1.000 untuk mengubahnya menjadi liter. Karena sudah terisi ¾ bagian, bagian yang perlu ditambahkan adalah ¼ bagian dari volume penuh.',
+                explanation: 'Volume penuh = 80 × 40 × 50 = 160.000 cm³ = 160 liter. Kekurangan air = (1 - ¾) × 160 liter = ¼ × 160 liter = 40 liter.'
+            }
+        ];
+
+        // =========================================================================
+        // 3. STATE APLIKASI, FILTER & PROGRES SISWA
+        // =========================================================================
+        const appState = {
+            studentName: 'Siswa Kelas VIII',
+            studentClass: 'VIII',
+            typeFilter: 'all',     // 'all' | 'pg' | 'bs' | 'matching' | 'essay'
+            elemenFilter: 'all',   // 'all' | 'Geometri' | 'Pengukuran'
+            statusFilter: 'all',   // 'all' | 'unanswered' | 'needs_fix' | 'tuntas'
+            viewMode: 'single',    // 'single' | 'all'
+            currentQuestionIndex: 0,
+            progress: {}
+        };
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function initAllQuestionProgress() {
+            questionsData.forEach(q => {
+                appState.progress[q.id] = {
+                    status: 'unanswered', // 'unanswered' | 'needs_fix' | 'tuntas'
+                    attempts: 0,
+                    hintUnlocked: false,
+                    hintShown: false,
+                    showFullKey: false,
+                    earnedPoints: 0,
+                    selectedOption: null,
+                    selectedBool: null,
+                    matchingSelections: ['', '', ''],
+                    essayText: '',
+                    lastFeedbackMsg: '',
+                    shuffledRightOptions: q.type === 'matching'
+                        ? shuffleArray(q.pairs.map(p => p.right))
+                        : null
+                };
+            });
+        }
+
+        initAllQuestionProgress();
+
+        function syncStudentInfo() {
+            const nameVal = document.getElementById('input-student-name').value.trim();
+            const classVal = document.getElementById('input-student-class').value.trim();
+            appState.studentName = nameVal || 'Siswa Kelas VIII';
+            appState.studentClass = classVal || 'VIII';
+            updateDashboardAndReport();
+        }
+
+        // =========================================================================
+        // 4. LOGIKA FILTER & NAVIGASI NOMOR SOAL
+        // =========================================================================
+        function getFilteredQuestions() {
+            return questionsData.filter(q => {
+                const matchType = appState.typeFilter === 'all' || q.type === appState.typeFilter;
+                const matchElemen = appState.elemenFilter === 'all' || q.elemen === appState.elemenFilter;
+                const st = appState.progress[q.id].status;
+                const matchStatus = appState.statusFilter === 'all' || st === appState.statusFilter;
+                return matchType && matchElemen && matchStatus;
+            });
+        }
+
+        function setTypeFilter(type) {
+            appState.typeFilter = type;
+            appState.currentQuestionIndex = 0;
+
+            document.querySelectorAll('.type-filter-btn').forEach(btn => {
+                btn.className = 'type-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shrink-0 transition-all';
+            });
+            const active = document.getElementById(`filter-type-${type}`);
+            if (active) {
+                active.className = 'type-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm shrink-0 transition-all';
+            }
+            renderAll();
+        }
+
+        function setElemenFilter(elemen) {
+            appState.elemenFilter = elemen;
+            appState.currentQuestionIndex = 0;
+
+            document.querySelectorAll('.elemen-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+                btn.classList.add('text-slate-600');
+            });
+            const active = document.getElementById(`filter-elemen-${elemen}`);
+            if (active) {
+                active.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+                active.classList.remove('text-slate-600');
+            }
+            renderAll();
+        }
+
+        function setStatusFilter(status) {
+            appState.statusFilter = status;
+            appState.currentQuestionIndex = 0;
+
+            document.querySelectorAll('.status-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'shadow-sm');
+            });
+            const active = document.getElementById(`filter-status-${status}`);
+            if (active) {
+                active.classList.add('bg-white', 'shadow-sm');
+            }
+            renderAll();
+        }
+
+        function resetFilters() {
+            setTypeFilter('all');
+            setElemenFilter('all');
+            setStatusFilter('all');
+        }
+
+        function setViewMode(mode) {
+            appState.viewMode = mode;
+            const btnSingle = document.getElementById('view-mode-single');
+            const btnAll = document.getElementById('view-mode-all');
+
+            if (mode === 'single') {
+                btnSingle.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white shadow-sm';
+                btnAll.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900';
+            } else {
+                btnAll.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white shadow-sm';
+                btnSingle.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900';
+            }
+            renderAll();
+        }
+
+        function jumpToQuestionById(qId) {
+            let filtered = getFilteredQuestions();
+            let idx = filtered.findIndex(q => q.id === qId);
+            if (idx === -1) {
+                setTypeFilter('all');
+                setElemenFilter('all');
+                setStatusFilter('all');
+                filtered = getFilteredQuestions();
+                idx = filtered.findIndex(q => q.id === qId);
+            }
+            appState.currentQuestionIndex = idx >= 0 ? idx : 0;
+            renderAll();
+
+            if (appState.viewMode === 'all') {
+                const el = document.getElementById(`question-card-${qId}`);
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function navigateQuestion(delta) {
+            const filtered = getFilteredQuestions();
+            const nextIdx = appState.currentQuestionIndex + delta;
+            if (nextIdx >= 0 && nextIdx < filtered.length) {
+                appState.currentQuestionIndex = nextIdx;
+                renderAll();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // =========================================================================
+        // 5. UPDATE DASHBOARD SKOR & RAPOR AKHIR REAL-TIME
+        // =========================================================================
+        function updateDashboardAndReport() {
+            let totalScore = 0;
+            let tuntasCount = 0;
+            let fixCount = 0;
+            let answeredCount = 0;
+
+            let pgScore = 0, bsScore = 0, matchScore = 0, essayScore = 0;
+            let geoScore = 0, ukurScore = 0;
+            const pendingQuestions = [];
+
+            questionsData.forEach(q => {
+                const p = appState.progress[q.id];
+                totalScore += p.earnedPoints;
+
+                if (q.type === 'pg') pgScore += p.earnedPoints;
+                if (q.type === 'bs') bsScore += p.earnedPoints;
+                if (q.type === 'matching') matchScore += p.earnedPoints;
+                if (q.type === 'essay') essayScore += p.earnedPoints;
+
+                if (q.elemen === 'Geometri') geoScore += p.earnedPoints;
+                if (q.elemen === 'Pengukuran') ukurScore += p.earnedPoints;
+
+                if (p.status === 'tuntas') {
+                    tuntasCount++;
+                    answeredCount++;
+                } else if (p.status === 'needs_fix') {
+                    fixCount++;
+                    answeredCount++;
+                    pendingQuestions.push({ id: q.id, status: p.status, earned: p.earnedPoints, max: q.points });
+                } else {
+                    pendingQuestions.push({ id: q.id, status: p.status, earned: 0, max: q.points });
+                }
+            });
+
+            // Header Stats
+            document.getElementById('stat-total-score').textContent = totalScore;
+            document.getElementById('stat-tuntas-count').textContent = tuntasCount;
+            document.getElementById('stat-fix-count').textContent = fixCount;
+            document.getElementById('stat-progress-text').textContent = `${answeredCount}/30`;
+            document.getElementById('stat-progress-bar').style.width = `${Math.round((answeredCount / 30) * 100)}%`;
+
+            // Report Section
+            document.getElementById('report-name-display').textContent = appState.studentName;
+            document.getElementById('report-class-display').textContent = appState.studentClass;
+            document.getElementById('report-score-big').textContent = totalScore;
+
+            // Predikat Banner
+            const banner = document.getElementById('report-predicate-banner');
+            const icon = document.getElementById('report-predicate-icon');
+            const title = document.getElementById('report-predicate-title');
+            const desc = document.getElementById('report-predicate-desc');
+
+            banner.className = 'p-5 rounded-2xl border-2 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left';
+
+            if (totalScore >= 85) {
+                banner.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-950');
+                icon.textContent = '🏆';
+                title.textContent = 'Sangat Baik • Siap Menghadapi ASAS Matematika!';
+                desc.textContent = 'Luar biasa! Kamu telah menguasai materi Geometri dan Pengukuran sesuai kisi-kisi SMP Kabupaten Batang dengan sangat baik.';
+            } else if (totalScore >= 70) {
+                banner.classList.add('bg-sky-50', 'border-sky-300', 'text-sky-950');
+                icon.textContent = '🌟';
+                title.textContent = 'Baik • Memenuhi Kriteria Ketuntasan';
+                desc.textContent = 'Bagus! Kamu dapat memperbaiki soal yang belum tuntas pada daftar di bawah untuk menyempurnakan skormu menuju 100.';
+            } else {
+                banner.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-950');
+                icon.textContent = '🚀';
+                title.textContent = 'Terus Berlatih • Manfaatkan Hint & Perbaikan Mandiri';
+                desc.textContent = 'Klik nomor soal pada daftar di bawah untuk membaca Hint dan memperbaiki jawabanmu hingga tuntas!';
+            }
+
+            // Rincian Per Bentuk Soal
+            document.getElementById('rep-pg-score').textContent = `${pgScore} / 30 poin`;
+            document.getElementById('rep-pg-bar').style.width = `${Math.round((pgScore / 30) * 100)}%`;
+
+            document.getElementById('rep-bs-score').textContent = `${bsScore} / 15 poin`;
+            document.getElementById('rep-bs-bar').style.width = `${Math.round((bsScore / 15) * 100)}%`;
+
+            document.getElementById('rep-match-score').textContent = `${matchScore} / 20 poin`;
+            document.getElementById('rep-match-bar').style.width = `${Math.round((matchScore / 20) * 100)}%`;
+
+            document.getElementById('rep-essay-score').textContent = `${essayScore} / 35 poin`;
+            document.getElementById('rep-essay-bar').style.width = `${Math.round((essayScore / 35) * 100)}%`;
+
+            // Rincian Per Elemen
+            const geoPct = Math.round((geoScore / 57) * 100);
+            document.getElementById('rep-geo-score').textContent = `${geoScore} / 57 poin (${geoPct}%)`;
+            document.getElementById('rep-geo-bar').style.width = `${geoPct}%`;
+
+            const ukurPct = Math.round((ukurScore / 43) * 100);
+            document.getElementById('rep-ukur-score').textContent = `${ukurScore} / 43 poin (${ukurPct}%)`;
+            document.getElementById('rep-ukur-bar').style.width = `${ukurPct}%`;
+
+            // Daftar Pending
+            document.getElementById('rep-pending-badge').textContent = `${pendingQuestions.length} soal`;
+            const pendingList = document.getElementById('rep-pending-list');
+            if (pendingQuestions.length === 0) {
+                pendingList.innerHTML = `<span class="text-xs sm:text-sm font-bold text-emerald-700">🎉 Selamat! Seluruh 30 soal telah tuntas dengan skor maksimal 100/100!</span>`;
+            } else {
+                pendingList.innerHTML = pendingQuestions.map(item => {
+                    const isFix = item.status === 'needs_fix';
+                    return `
+                        <button onclick="jumpToQuestionById(${item.id})" class="px-3 py-1.5 rounded-xl font-mono font-bold text-xs border transition-all flex items-center gap-1.5 ${isFix ? 'bg-amber-400 border-amber-500 text-slate-950 hover:bg-amber-500' : 'bg-white border-slate-300 text-slate-700 hover:border-indigo-500'}">
+                            <span>No. ${item.id}</span>
+                            <span class="text-[10px]">${isFix ? `(${item.earned}/${item.max}p • Perbaiki)` : '(Belum)'}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderNavGrid() {
+            const grid = document.getElementById('question-nav-grid');
+            const filtered = getFilteredQuestions();
+            const filteredIds = new Set(filtered.map(q => q.id));
+            document.getElementById('filtered-count-label').textContent = `${filtered.length} soal`;
+
+            const activeSingleId = filtered[appState.currentQuestionIndex]?.id;
+
+            grid.innerHTML = questionsData.map(q => {
+                const p = appState.progress[q.id];
+                const isFilteredIn = filteredIds.has(q.id);
+                const isCurrent = appState.viewMode === 'single' && q.id === activeSingleId;
+
+                let colorClass = 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200';
+                if (p.status === 'tuntas') {
+                    colorClass = 'bg-emerald-500 text-white border-emerald-600 hover:bg-emerald-600';
+                } else if (p.status === 'needs_fix') {
+                    colorClass = 'bg-amber-400 text-slate-950 border-amber-500 hover:bg-amber-500';
+                }
+
+                const ringClass = isCurrent ? 'ring-2 ring-offset-2 ring-indigo-600 scale-105' : '';
+                const dimClass = isFilteredIn ? '' : 'opacity-30';
+
+                return `
+                    <button onclick="jumpToQuestionById(${q.id})" class="h-9 rounded-xl border font-mono font-extrabold text-xs flex items-center justify-center transition-all ${colorClass} ${ringClass} ${dimClass}" title="Soal No. ${q.id} • ${q.materi}">
+                        ${q.id}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 6. RENDER KARTU SOAL (4 BENTUK SOAL & HINT BERTAHAP)
+        // =========================================================================
+        function renderAll() {
+            updateDashboardAndReport();
+            renderNavGrid();
+
+            const filtered = getFilteredQuestions();
+            const area = document.getElementById('questions-render-area');
+            const emptyState = document.getElementById('empty-filter-state');
+            const footerNav = document.getElementById('single-mode-footer-nav');
+
+            if (filtered.length === 0) {
+                area.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                footerNav.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            if (appState.currentQuestionIndex >= filtered.length) {
+                appState.currentQuestionIndex = 0;
+            }
+
+            if (appState.viewMode === 'single') {
+                footerNav.classList.remove('hidden');
+                document.getElementById('btn-prev-q').disabled = appState.currentQuestionIndex === 0;
+                document.getElementById('btn-next-q').disabled = appState.currentQuestionIndex === filtered.length - 1;
+
+                const currentQ = filtered[appState.currentQuestionIndex];
+                area.innerHTML = buildQuestionCardHTML(currentQ);
+            } else {
+                footerNav.classList.add('hidden');
+                area.innerHTML = filtered.map(q => buildQuestionCardHTML(q)).join('');
+            }
+        }
+
+        function buildQuestionCardHTML(q) {
+            const p = appState.progress[q.id];
+            const isLockedTuntas = p.status === 'tuntas';
+
+            const elemenBadgeClass = q.elemen === 'Geometri'
+                ? 'bg-blue-100 text-blue-800'
+                : 'bg-emerald-100 text-emerald-800';
+
+            let statusBadge = `<span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">⚪ Belum Dijawab (0/${q.points} Poin)</span>`;
+            let cardBorderClass = 'border-slate-200/90';
+
+            if (p.status === 'tuntas') {
+                statusBadge = `<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">✅ Tuntas (+${p.earnedPoints}/${q.points} Poin)</span>`;
+                cardBorderClass = 'border-emerald-300';
+            } else if (p.status === 'needs_fix') {
+                statusBadge = `<span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900">🛠️ Perlu Diperbaiki (${p.earnedPoints}/${q.points} Poin)</span>`;
+                cardBorderClass = 'border-amber-300';
+            }
+
+            // Area Input Berdasarkan Jenis Soal
+            let inputAreaHTML = '';
+
+            if (q.type === 'pg') {
+                const letters = ['A', 'B', 'C', 'D'];
+                inputAreaHTML = `
+                    <div class="space-y-2.5">
+                        ${q.options.map((opt, idx) => {
+                            const isSelected = p.selectedOption === idx;
+                            let optStyle = 'bg-slate-50 hover:bg-indigo-50/70 border-slate-200 hover:border-indigo-400 text-slate-800';
+                            let badgeStyle = 'bg-white border-slate-300 text-slate-700';
+
+                            if (isLockedTuntas && idx === q.correctIndex) {
+                                optStyle = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold';
+                                badgeStyle = 'bg-emerald-600 border-emerald-600 text-white';
+                            } else if (isSelected && p.status === 'needs_fix') {
+                                optStyle = 'bg-rose-50 border-rose-400 text-rose-950';
+                                badgeStyle = 'bg-rose-500 border-rose-500 text-white';
+                            } else if (isSelected) {
+                                optStyle = 'bg-indigo-50 border-indigo-500 text-indigo-950 font-semibold';
+                                badgeStyle = 'bg-indigo-600 border-indigo-600 text-white';
+                            }
+
+                            return `
+                                <button onclick="selectPgOption(${q.id}, ${idx})" ${isLockedTuntas ? 'disabled' : ''} class="w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition-all flex items-center gap-3.5 ${optStyle}">
+                                    <span class="w-8 h-8 rounded-xl border font-display font-extrabold text-xs sm:text-sm flex items-center justify-center shrink-0 ${badgeStyle}">
+                                        ${letters[idx]}
+                                    </span>
+                                    <span class="text-xs sm:text-sm leading-relaxed">${opt}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            } else if (q.type === 'bs') {
+                const choices = [
+                    { val: true, label: 'BENAR', icon: '👍', desc: 'Pernyataan sesuai dengan konsep & perhitungan matematika' },
+                    { val: false, label: 'SALAH', icon: '👎', desc: 'Terdapat kekeliruan pada pernyataan di atas' }
+                ];
+                inputAreaHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${choices.map(ch => {
+                            const isSelected = p.selectedBool === ch.val;
+                            let boxStyle = 'bg-slate-50 hover:bg-indigo-50/70 border-slate-200 hover:border-indigo-400 text-slate-800';
+
+                            if (isLockedTuntas && ch.val === q.correctBool) {
+                                boxStyle = 'bg-emerald-50 border-emerald-500 text-emerald-950';
+                            } else if (isSelected && p.status === 'needs_fix') {
+                                boxStyle = 'bg-rose-50 border-rose-400 text-rose-950';
+                            } else if (isSelected) {
+                                boxStyle = 'bg-indigo-50 border-indigo-500 text-indigo-950';
+                            }
+
+                            return `
+                                <button onclick="selectBsOption(${q.id}, ${ch.val})" ${isLockedTuntas ? 'disabled' : ''} class="p-4 rounded-2xl border-2 text-left transition-all flex items-center gap-3.5 ${boxStyle}">
+                                    <span class="text-2xl">${ch.icon}</span>
+                                    <div>
+                                        <div class="font-display font-extrabold text-sm sm:text-base">${ch.label}</div>
+                                        <div class="text-[11px] text-slate-500 mt-0.5">${ch.desc}</div>
+                                    </div>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            } else if (q.type === 'matching') {
+                inputAreaHTML = `
+                    <div class="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                            Pasangkan setiap pernyataan di kolom kiri dengan pasangan yang tepat di sebelah kanan:
+                        </div>
+                        ${q.pairs.map((pair, idx) => {
+                            const selectedVal = p.matchingSelections[idx];
+                            const isRowCorrect = selectedVal === pair.right;
+                            let selectBorder = 'border-slate-300 bg-white';
+                            if (p.attempts > 0 && selectedVal) {
+                                selectBorder = isRowCorrect
+                                    ? 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold'
+                                    : 'border-rose-400 bg-rose-50 text-rose-950';
+                            }
+
+                            return `
+                                <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center bg-white p-3 rounded-xl border border-slate-200">
+                                    <div class="md:col-span-5 font-semibold text-xs sm:text-sm text-slate-900">
+                                        ${pair.left}
+                                    </div>
+                                    <div class="md:col-span-1 text-center text-slate-400 font-bold hidden md:block">➔</div>
+                                    <div class="md:col-span-6">
+                                        <select onchange="selectMatchingOption(${q.id}, ${idx}, this.value)" ${isLockedTuntas ? 'disabled' : ''} class="w-full p-2.5 rounded-xl border-2 text-xs sm:text-sm focus:outline-none focus:border-indigo-500 ${selectBorder}">
+                                            <option value="">-- Pilih pasangan yang tepat --</option>
+                                            ${p.shuffledRightOptions.map(optText => `
+                                                <option value="${optText.replace(/"/g, '&quot;')}" ${selectedVal === optText ? 'selected' : ''}>${optText}</option>
+                                            `).join('')}
+                                        </select>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            } else if (q.type === 'essay') {
+                inputAreaHTML = `
+                    <div class="space-y-2.5">
+                        <label for="essay-input-${q.id}" class="block text-xs font-bold text-slate-600 uppercase tracking-wider">
+                            Kolom Langkah Penyelesaian & Jawaban Akhir:
+                        </label>
+                        <textarea id="essay-input-${q.id}" rows="4" oninput="updateEssayInput(${q.id}, this.value)" ${isLockedTuntas ? 'disabled' : ''} placeholder="${q.placeholder}" class="w-full p-4 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-indigo-500 focus:bg-white focus:outline-none text-xs sm:text-sm text-slate-900 leading-relaxed font-mono">${p.essayText}</textarea>
+                        <div class="flex items-center justify-between text-[11px] text-slate-500">
+                            <span>💡 Tuliskan langkah perhitungan beserta angka hasil akhirnya agar memperoleh poin penuh (7 poin).</span>
+                            <span class="font-mono">${p.essayText.trim().length} karakter</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Tombol Hint Bertahap (Terkunci sebelum mencoba menjawab!)
+            let hintButtonHTML = '';
+            if (!p.hintUnlocked) {
+                hintButtonHTML = `
+                    <button disabled class="px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 font-bold text-xs flex items-center gap-1.5 cursor-not-allowed" title="Coba jawab soal ini terlebih dahulu untuk membuka Hint">
+                        <span>🔒</span>
+                        <span>Lihat Hint / Petunjuk (Terkunci — coba jawab dulu)</span>
+                    </button>
+                `;
+            } else {
+                hintButtonHTML = `
+                    <button onclick="toggleHint(${q.id})" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-400 text-amber-950 font-display font-bold text-xs flex items-center gap-1.5 transition-all ${!p.hintShown && p.status === 'needs_fix' ? 'hint-unlocked-pulse' : ''}">
+                        <span>💡</span>
+                        <span>${p.hintShown ? 'Sembunyikan Hint' : 'Lihat Hint / Petunjuk'}</span>
+                    </button>
+                `;
+            }
+
+            // Kotak Hint
+            const hintBoxHTML = (p.hintUnlocked && p.hintShown) ? `
+                <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 text-xs sm:text-sm space-y-1 card-enter">
+                    <div class="font-display font-extrabold text-amber-900">💡 Petunjuk Penyelesaian (Hint):</div>
+                    <p class="leading-relaxed">${q.hint}</p>
+                </div>
+            ` : '';
+
+            // Tombol Kunci & Langkah Lengkap (Tersedia setelah siswa mencoba menjawab minimal 1 kali)
+            const keyBtnHTML = (p.attempts >= 1) ? `
+                <button onclick="toggleFullKey(${q.id})" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-bold text-xs transition-all">
+                    📘 ${p.showFullKey ? 'Tutup Kunci & Pembahasan' : 'Tampilkan Kunci & Langkah Lengkap'}
+                </button>
+            ` : '';
+
+            const fullKeyBoxHTML = (p.attempts >= 1 && p.showFullKey) ? `
+                <div class="p-4 sm:p-5 rounded-2xl bg-indigo-50/90 border-2 border-indigo-200 text-indigo-950 text-xs sm:text-sm space-y-2 card-enter">
+                    <div class="font-display font-extrabold text-indigo-900">📘 Pembahasan & Kunci Jawaban Lengkap:</div>
+                    <p class="leading-relaxed">${q.explanation}</p>
+                    ${q.sampleAnswer ? `<div class="p-3.5 rounded-xl bg-white border border-indigo-200 text-xs font-mono text-slate-800 leading-relaxed"><strong>Langkah Penyelesaian Ideal:</strong><br>${q.sampleAnswer.replace(/\n/g, '<br>')}</div>` : ''}
+                </div>
+            ` : '';
+
+            // Kotak Feedback
+            let feedbackBoxHTML = '';
+            if (p.status === 'needs_fix') {
+                feedbackBoxHTML = `
+                    <div class="p-4 sm:p-5 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-950 space-y-2 card-enter">
+                        <div class="font-display font-extrabold text-sm sm:text-base text-rose-800">
+                            🛠️ Status: Perlu Diperbaiki (Skor sementara: ${p.earnedPoints}/${q.points} poin)
+                        </div>
+                        <p class="text-xs sm:text-sm leading-relaxed">${p.lastFeedbackMsg}</p>
+                    </div>
+                `;
+            } else if (p.status === 'tuntas') {
+                feedbackBoxHTML = `
+                    <div class="p-4 sm:p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-emerald-950 space-y-1.5 card-enter">
+                        <div class="font-display font-extrabold text-sm sm:text-base text-emerald-800">
+                            ✅ Tuntas! Jawaban Benar (+${p.earnedPoints}/${q.points} Poin Diraih)
+                        </div>
+                        <p class="text-xs sm:text-sm leading-relaxed">${p.lastFeedbackMsg}</p>
+                    </div>
+                `;
+            }
+
+            // Tombol Periksa / Periksa Ulang
+            let actionButtonHTML = '';
+            if (p.status === 'unanswered') {
+                actionButtonHTML = `
+                    <button onclick="evaluateQuestion(${q.id})" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95">
+                        ✔️ Periksa Jawaban
+                    </button>
+                `;
+            } else if (p.status === 'needs_fix') {
+                actionButtonHTML = `
+                    <button onclick="evaluateQuestion(${q.id})" class="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-display font-extrabold text-xs sm:text-sm shadow-md transition-all active:scale-95">
+                        🔄 Periksa Ulang Jawaban
+                    </button>
+                `;
+            } else {
+                actionButtonHTML = `
+                    <span class="px-4 py-2.5 rounded-xl bg-emerald-100 text-emerald-900 font-display font-bold text-xs">
+                        🏆 Poin Penuh Diamankan
+                    </span>
+                `;
+            }
+
+            return `
+                <article id="question-card-${q.id}" class="bg-white rounded-3xl p-5 sm:p-7 border-2 ${cardBorderClass} shadow-sm space-y-5 card-enter">
+                    <!-- Header Kartu Soal -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-slate-100">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="w-9 h-9 rounded-xl bg-slate-900 text-white font-mono font-extrabold text-sm flex items-center justify-center">
+                                ${q.id}
+                            </span>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold ${elemenBadgeClass}">
+                                ${q.elemen} • ${q.materi}
+                            </span>
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                                ${q.typeLabel} • ${q.points} Poin
+                            </span>
+                        </div>
+                        ${statusBadge}
+                    </div>
+
+                    <!-- Indikator Kisi-Kisi -->
+                    <div class="text-[11px] font-medium text-slate-500 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/70">
+                        <strong class="text-slate-700">🎯 Indikator Kisi-Kisi:</strong> ${q.indicator}
+                    </div>
+
+                    <!-- Pertanyaan & Ilustrasi SVG -->
+                    <div class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed">
+                        ${q.question}
+                    </div>
+
+                    <!-- Area Input -->
+                    ${inputAreaHTML}
+
+                    <!-- Baris Tombol Hint, Kunci & Periksa -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            ${hintButtonHTML}
+                            ${keyBtnHTML}
+                        </div>
+                        ${actionButtonHTML}
+                    </div>
+
+                    ${hintBoxHTML}
+                    ${feedbackBoxHTML}
+                    ${fullKeyBoxHTML}
+                </article>
+            `;
+        }
+
+        // =========================================================================
+        // 7. HANDLER INTERAKSI & PENILAIAN OTOMATIS (MENDUKUNG PERBAIKAN MANDIRI)
+        // =========================================================================
+        function selectPgOption(qId, optIdx) {
+            const p = appState.progress[qId];
+            if (p.status === 'tuntas') return;
+            p.selectedOption = optIdx;
+            renderAll();
+        }
+
+        function selectBsOption(qId, boolVal) {
+            const p = appState.progress[qId];
+            if (p.status === 'tuntas') return;
+            p.selectedBool = boolVal;
+            renderAll();
+        }
+
+        function selectMatchingOption(qId, rowIdx, val) {
+            const p = appState.progress[qId];
+            if (p.status === 'tuntas') return;
+            p.matchingSelections[rowIdx] = val;
+        }
+
+        function updateEssayInput(qId, text) {
+            const p = appState.progress[qId];
+            if (p.status === 'tuntas') return;
+            p.essayText = text;
+        }
+
+        function toggleHint(qId) {
+            const p = appState.progress[qId];
+            if (!p.hintUnlocked) return;
+            p.hintShown = !p.hintShown;
+            renderAll();
+        }
+
+        function toggleFullKey(qId) {
+            const p = appState.progress[qId];
+            if (p.attempts < 1) return;
+            p.showFullKey = !p.showFullKey;
+            renderAll();
+        }
+
+        function evaluateQuestion(qId) {
+            const q = questionsData.find(item => item.id === qId);
+            const p = appState.progress[qId];
+            if (!q || p.status === 'tuntas') return;
+
+            // Validasi input kosong
+            if (q.type === 'pg' && p.selectedOption === null) {
+                setValidationNotice(qId, 'Silakan pilih salah satu opsi jawaban (A, B, C, atau D) terlebih dahulu.');
+                return;
+            }
+            if (q.type === 'bs' && p.selectedBool === null) {
+                setValidationNotice(qId, 'Silakan pilih tombol BENAR atau SALAH terlebih dahulu.');
+                return;
+            }
+            if (q.type === 'matching' && p.matchingSelections.some(s => !s)) {
+                setValidationNotice(qId, 'Silakan pilih pasangan yang sesuai pada ketiga menu dropdown terlebih dahulu.');
+                return;
+            }
+            if (q.type === 'essay' && p.essayText.trim().length < 5) {
+                setValidationNotice(qId, 'Silakan tuliskan langkah penyelesaian dan jawaban akhirmu terlebih dahulu.');
+                return;
+            }
+
+            p.attempts += 1;
+            p.hintUnlocked = true; // Membuka kunci Hint setelah mencoba menjawab!
+
+            if (q.type === 'pg') {
+                if (p.selectedOption === q.correctIndex) {
+                    p.status = 'tuntas';
+                    p.earnedPoints = q.points;
+                    p.lastFeedbackMsg = q.explanation;
+                } else {
+                    p.status = 'needs_fix';
+                    p.earnedPoints = 0;
+                    p.lastFeedbackMsg = 'Pilihanmu belum tepat. Tombol Hint sudah terbuka — klik "Lihat Hint / Petunjuk" untuk membantumu menghitung ulang, lalu pilih jawaban yang benar dan klik "Periksa Ulang Jawaban"!';
+                }
+            } else if (q.type === 'bs') {
+                if (p.selectedBool === q.correctBool) {
+                    p.status = 'tuntas';
+                    p.earnedPoints = q.points;
+                    p.lastFeedbackMsg = q.explanation;
+                } else {
+                    p.status = 'needs_fix';
+                    p.earnedPoints = 0;
+                    p.lastFeedbackMsg = 'Analisis Benar/Salah kamu belum tepat. Silakan buka Hint untuk mengecek perhitungan atau konsepnya, lalu perbaiki pilihanmu!';
+                }
+            } else if (q.type === 'matching') {
+                let correctPairs = 0;
+                q.pairs.forEach((pair, idx) => {
+                    if (p.matchingSelections[idx] === pair.right) correctPairs++;
+                });
+
+                if (correctPairs === q.pairs.length) {
+                    p.status = 'tuntas';
+                    p.earnedPoints = q.points;
+                    p.lastFeedbackMsg = q.explanation;
+                } else {
+                    p.status = 'needs_fix';
+                    // Skor parsial untuk menjodohkan (1 poin per pasangan benar, maksimal 3 sebelum tuntas 4)
+                    p.earnedPoints = correctPairs;
+                    p.lastFeedbackMsg = `Baru ${correctPairs} dari ${q.pairs.length} pasangan yang benar (kotak hijau sudah tepat, kotak merah masih keliru). Perbaiki dropdown yang berwarna merah lalu klik "Periksa Ulang Jawaban" untuk meraih 4 poin penuh!`;
+                }
+            } else if (q.type === 'essay') {
+                const normalizedAns = p.essayText.toLowerCase().replace(/\s+/g, ' ');
+                const matchedKeywords = q.keywords.filter(kw => normalizedAns.includes(kw.toLowerCase()));
+
+                if (matchedKeywords.length >= q.minKeywords) {
+                    p.status = 'tuntas';
+                    p.earnedPoints = q.points;
+                    p.lastFeedbackMsg = `Langkah penyelesaian dan hasil akhirmu sudah tepat (${matchedKeywords.length} unsur/angka kunci terpenuhi)! ${q.explanation}`;
+                } else if (matchedKeywords.length > 0) {
+                    p.status = 'needs_fix';
+                    // Skor parsial bertahap untuk uraian (3 atau 5 poin dari 7 poin)
+                    p.earnedPoints = Math.min(q.points - 2, Math.round((matchedKeywords.length / q.minKeywords) * q.points));
+                    p.lastFeedbackMsg = `Jawabanmu sudah memuat sebagian langkah/hasil yang benar (${matchedKeywords.length} dari ${q.minKeywords} unsur kunci), sehingga memperoleh skor parsial ${p.earnedPoints}/${q.points} poin. Lengkapi langkah atau sub-pertanyaan yang belum terjawab (cek Hint) lalu klik "Periksa Ulang Jawaban" untuk meraih 7 poin penuh!`;
+                } else {
+                    p.status = 'needs_fix';
+                    p.earnedPoints = 0;
+                    p.lastFeedbackMsg = 'Langkah perhitungan atau hasil akhirmu belum sesuai dengan kunci penyelesaian. Klik "Lihat Hint / Petunjuk" untuk melihat rumus yang digunakan, perbaiki uraianmu, lalu klik "Periksa Ulang Jawaban"!';
+                }
+            }
+
+            renderAll();
+        }
+
+        function setValidationNotice(qId, msg) {
+            const p = appState.progress[qId];
+            p.status = 'needs_fix';
+            p.lastFeedbackMsg = msg;
+            renderAll();
+        }
+
+        // =========================================================================
+        // 8. RESET LATIHAN TANPA ALERT/CONFIRM BAWAAN BROWSER
+        // =========================================================================
+        function requestResetConfirmation() {
+            document.getElementById('btn-reset-request').classList.add('hidden');
+            document.getElementById('reset-confirm-box').classList.remove('hidden');
+        }
+
+        function cancelResetConfirmation() {
+            document.getElementById('reset-confirm-box').classList.add('hidden');
+            document.getElementById('btn-reset-request').classList.remove('hidden');
+        }
+
+        function executeResetAll() {
+            initAllQuestionProgress();
+            appState.currentQuestionIndex = 0;
+            cancelResetConfirmation();
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================================
+        // 9. INISIALISASI HALAMAN
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAll();
+        });
+    </script>
+</body>
+</html>
