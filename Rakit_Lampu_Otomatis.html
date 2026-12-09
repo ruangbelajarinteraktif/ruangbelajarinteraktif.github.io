@@ -1,0 +1,643 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Rakit Lampu Otomatis</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: panduan di kiri, lembar kerja di tengah, alat dan bahan di kanan. Di layar sempit: lembar kerja, alat, panduan. */
+:root{
+  --bg:#e8f0f1; --panel:#f8fbfb; --card:#ffffff; --ink:#12272b; --muted:#506569; --line:#c8d8da; --grid:#d6e3e5;
+  --accent:#0b7a86; --accent-ink:#ffffff; --accent-soft:#d2eef0;
+  --power:#c93a2e; --signal:#d08600; --gnd:#243538; --ok:#1f8a4c; --warn:#a85a14;
+  --board:#2b6fb5; --board-d:#1d4f85; --cardboard:#cfa877; --cardboard-d:#a8825a; --tube:#8fc9d1; --water:#2fa4d6;
+  --skin:#e2a779; --night:#0a1530; --lampon:#ffd75e; --sun:#f5a623; --moon:#dfe7ee; --glass:#dff1f4; --glass-line:#6f9ea6; --batt:#2f3b40; --pump:#f1f5f6;
+  --font-body:'Inter',system-ui,sans-serif; --font-head:'Space Grotesk','Inter',system-ui,sans-serif; --font-mono:'JetBrains Mono',ui-monospace,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1618; --panel:#132326; --card:#1a3236; --ink:#e3f0f2; --muted:#93adb1; --line:#27393d; --grid:#193035;
+  --accent:#4cc3cf; --accent-ink:#06282c; --accent-soft:#12383c;
+  --power:#ff6b5e; --signal:#f5b53d; --gnd:#aab9bc; --ok:#4cc884; --warn:#e8a15a;
+  --board:#3b86d1; --board-d:#2a62a0; --cardboard:#a98355; --cardboard-d:#876440; --tube:#3f8590; --water:#52bdf0;
+  --skin:#d79c6f; --night:#010510; --lampon:#ffd75e; --sun:#f5b53d; --moon:#dfe7ee; --glass:#1f4147; --glass-line:#5c8f97; --batt:#4a5a5f; --pump:#cfd9db; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0c1618; --panel:#132326; --card:#1a3236; --ink:#e3f0f2; --muted:#93adb1; --line:#27393d; --grid:#193035;
+  --accent:#4cc3cf; --accent-ink:#06282c; --accent-soft:#12383c;
+  --power:#ff6b5e; --signal:#f5b53d; --gnd:#aab9bc; --ok:#4cc884; --warn:#e8a15a;
+  --board:#3b86d1; --board-d:#2a62a0; --cardboard:#a98355; --cardboard-d:#876440; --tube:#3f8590; --water:#52bdf0;
+  --skin:#d79c6f; --night:#010510; --lampon:#ffd75e; --sun:#f5b53d; --moon:#dfe7ee; --glass:#1f4147; --glass-line:#5c8f97; --batt:#4a5a5f; --pump:#cfd9db; color-scheme:dark;}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--font-body);
+  padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.app{max-width:1380px;margin:0 auto}
+.top{margin-bottom:16px}
+.eyebrow{margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{margin:0;font:700 clamp(24px,3.4vw,34px)/1.15 var(--font-head);text-wrap:balance}
+.lede{margin:6px 0 0;color:var(--muted);max-width:62ch}
+h2{margin:0 0 10px;font:700 17px/1.3 var(--font-head)}
+h3{margin:18px 0 8px;font:600 12px/1.3 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(250px,300px) minmax(0,1fr) minmax(230px,272px);gap:14px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.stage{min-width:0}
+@media (max-width:1020px){.grid{grid-template-columns:minmax(0,1fr)}.stage{order:1}.tray{order:2}.info{order:3}}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.btn{font:600 13px var(--font-body);padding:8px 13px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.board-wrap{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+#scene{display:block;width:100%;height:auto;touch-action:none;user-select:none}
+.toast{position:absolute;left:12px;top:12px;max-width:46%;padding:9px 12px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:500;
+  opacity:0;transform:translateY(-8px);transition:opacity .2s,transform .2s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.toast.ok{background:var(--ok);color:#fff}.toast.warn{background:var(--warn);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 2px 0;color:var(--muted);font-size:12.5px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:26px;height:0;border-top:4px solid var(--power);border-radius:2px}
+.legend i.s{border-top:4px dotted var(--signal)}.legend i.g{border-top-color:var(--gnd)}
+
+/* panduan */
+.hintbox{background:var(--accent-soft);border-radius:8px;padding:12px}
+.hintbox .k{font-size:12px;font-weight:600;color:var(--accent);letter-spacing:.04em}
+.hintbox h3{margin:2px 0 4px;font:700 16px/1.3 var(--font-head);letter-spacing:0;text-transform:none;color:var(--ink)}
+.hintbox p{margin:0;color:var(--ink)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:10px 0 0;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+pre.code{margin:10px 0 0;padding:10px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font:12px/1.55 var(--font-mono);white-space:pre-wrap;overflow-x:auto}
+#steps{list-style:none;margin:0;padding:0;font-size:13px}
+#steps li{display:flex;gap:8px;align-items:flex-start;padding:3px 0;color:var(--muted)}
+#steps li::before{content:"";flex:none;width:14px;height:14px;margin-top:3px;border-radius:50%;border:2px solid var(--line)}
+#steps li.grp{font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding-top:8px;color:var(--muted);font-weight:600}
+#steps li.grp::before{display:none}
+#steps li.cur{color:var(--ink);font-weight:600}
+#steps li.cur::before{border-color:var(--accent);background:var(--accent-soft)}
+#steps li.done{color:var(--ink)}
+#steps li.done::before{border-color:var(--ok);background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 5.2l2 2 4-4.4' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E") center/10px no-repeat}
+.stat{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:0;font-size:13px}
+.stat dt{color:var(--muted)}.stat dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.stat dd.on{color:var(--ok)}
+#log{list-style:none;margin:0;padding:0;font:12px/1.5 var(--font-mono);color:var(--muted)}
+#log li{padding:4px 0;border-top:1px solid var(--line)}
+#log li:first-child{color:var(--ink);border-top:0}
+
+/* alat dan bahan */
+.small{margin:-4px 0 10px;color:var(--muted);font-size:13px}
+#cards{display:grid;gap:8px}
+.card{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:grab;touch-action:none;position:relative}
+.card:hover{border-color:var(--accent)}
+.card svg{flex:none;width:68px;height:52px;background:var(--panel);border-radius:6px}
+.card .ct{display:flex;flex-direction:column;min-width:0}
+.card strong{font-weight:600;font-size:13.5px}.card small{color:var(--muted);font-size:12px;line-height:1.35}
+.card .ct{padding-bottom:12px}
+.card .tag{display:none;position:absolute;bottom:5px;right:8px;font-size:11px;font-weight:600;color:var(--ok)}
+.card.done{opacity:.5;cursor:default}.card.done .tag{display:block}
+.card.hint{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.jumper{margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:8px;font-size:12.5px;color:var(--muted)}
+.jumper strong{color:var(--ink);font-size:13.5px}.jumper p{margin:4px 0 0}
+.ghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.28))}
+.ghost svg{width:100%;height:100%;display:block;overflow:visible}
+
+/* gambar komponen */
+.cb{fill:var(--cardboard);stroke:var(--cardboard-d);stroke-width:1.5}.cbd{fill:var(--cardboard-d);stroke:var(--cardboard-d);stroke-width:1.5}
+.glass{fill:var(--glass);fill-opacity:.55;stroke:var(--glass-line);stroke-width:2}
+.wtr{fill:var(--water);fill-opacity:.5}.rim{fill:none;stroke:var(--glass-line);stroke-width:2}
+.pump{fill:var(--pump);stroke:var(--glass-line);stroke-width:1.5}.pumpd{fill:var(--batt)}
+.board{fill:var(--board);stroke:var(--board-d);stroke-width:1.5}.boardd{fill:var(--board-d)}
+.batt{fill:var(--batt)}.tw{fill:#fff;font:600 9px var(--font-body);text-anchor:middle}.te{text-anchor:end}.tb{font-size:10px}
+.tube{fill:none;stroke:var(--tube);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.bulb{fill:#e8f1f5}.bulbd{fill:#243b50}.pot{fill:#e8c36a}.t-r{fill:var(--power)}.t-g{fill:var(--gnd)}
+
+/* lembar kerja */
+.slot .shape{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-dasharray:6 5;opacity:.85}
+.slot .tubeline{stroke-width:7;stroke-linecap:round;stroke-dasharray:2 10;opacity:.7}
+.slot text{display:none;fill:var(--accent);font:600 12px var(--font-body);text-anchor:middle}
+.slot.over .shape{stroke:var(--accent);fill:var(--accent-soft);fill-opacity:.5;opacity:1}
+.slot.hint .shape{stroke:var(--accent);opacity:1;animation:pulse 1s ease-in-out infinite}
+.slot.hint text,.slot.over text{display:block}
+.slot.done{display:none}
+.placed{display:none}.placed.on{display:inline;animation:drop .45s ease-out}
+.placed.run{animation:jit .12s linear infinite}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes jit{50%{transform:translate(1.2px,-1px)}}
+@keyframes pulse{50%{opacity:.3}}
+@keyframes flow{to{stroke-dashoffset:-13px}}
+@keyframes flowS{to{stroke-dashoffset:-22px}}
+@keyframes bob{50%{transform:scaleX(1.25);opacity:.45}}
+.wire{fill:none;stroke-width:4.5;stroke-linecap:round}
+.wire.power{stroke:var(--power)}.wire.gnd{stroke:var(--gnd)}.wire.signal{stroke:var(--signal);stroke-dasharray:3 7}
+.flow{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:1 12;--p:13;opacity:0}
+.live .flow{opacity:.95;animation:flow .6s linear infinite}
+.wire.temp{stroke:var(--accent);stroke-dasharray:4 6;pointer-events:none}
+.pin{display:none;cursor:crosshair}.pin.on{display:inline}
+.pin .dot{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.pin:hover .dot,.pin.over .dot{stroke:var(--accent);stroke-width:3.5}
+.pin.conn .dot{fill:var(--accent)}
+.pin.hint .dot{animation:pulse .9s ease-in-out infinite;stroke:var(--accent);stroke-width:3.5}
+.beam{display:none;fill:var(--signal);fill-opacity:.07;stroke:var(--signal);stroke-width:1.2;stroke-dasharray:4 5;stroke-opacity:.7}
+.beam.on{display:inline}.beam.det{fill-opacity:.24}
+.led{display:none;fill:var(--line);stroke:var(--board-d);stroke-width:1}.led.vis{display:inline}.led.lit{fill:var(--ok)}
+#water{display:none}#water.on{display:inline}
+.col{stroke:var(--water);stroke-width:9;stroke-linecap:round;opacity:.28}
+.stream{stroke:var(--water);stroke-width:5;stroke-linecap:round;stroke-dasharray:14 8;animation:flowS .4s linear infinite}
+.drip{fill:var(--water);animation:flowS 0s}
+.splash{fill:var(--water);fill-opacity:.7;transform-box:fill-box;transform-origin:center;animation:bob .35s ease-in-out infinite}
+.hand{transform:translateY(170px);transition:transform .9s cubic-bezier(.25,.8,.25,1)}.hand.in{transform:none}
+.skin{fill:var(--skin)}.sleeve{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.temp-g{pointer-events:none}
+@media (prefers-reduced-motion:reduce){.slot.hint .shape,.pin.hint .dot,.placed.run,.placed.on{animation:none}.hand{transition:none}}
+
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+@media (max-width:700px){.ctl{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.box label,.box .lab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600;font-size:13px;margin-bottom:6px}
+.box .val{font:700 20px/1 var(--font-head);font-variant-numeric:tabular-nums}
+.box .val small{font:500 12px var(--font-body);color:var(--muted)}
+.box input[type=range]{width:100%;margin:4px 0;accent-color:var(--accent)}
+.box input[type=range]:disabled{opacity:.5}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.presets .btn{padding:5px 10px;font-size:12.5px}
+.note{margin:6px 0 0;color:var(--muted);font-size:12.5px}
+.sunray{stroke:var(--sun);stroke-width:3;stroke-linecap:round}
+.lampon{fill:var(--lampon);fill-opacity:.9}
+</style>
+
+<div class="app">
+  <header class="top">
+    <p class="eyebrow">INFORMATIKA (Internet of Things)</p>
+    <h1>Rakit Lampu Otomatis Sensor LDR</h1>
+    <p class="lede">Seret komponen ke lembar kerja, sambungkan kabelnya dari pin ke pin, lalu ubah intensitas cahaya. Lampu menyala sendiri saat sekitar menjadi gelap.</p>
+  </header>
+
+  <main class="grid">
+    <aside class="panel info" aria-label="Panduan perakitan">
+      <h2>Panduan</h2>
+      <div class="hintbox" id="hintbox" aria-live="polite"></div>
+      <h3>Langkah</h3>
+      <ol id="steps"></ol>
+      <h3>Status rangkaian</h3>
+      <dl class="stat">
+        <dt>Tegangan baterai</dt><dd>3,3 V</dd>
+        <dt>Komponen terpasang</dt><dd id="st-comp">0/5</dd>
+        <dt>Kabel terpasang</dt><dd id="st-wire">0/8</dd>
+        <dt>Intensitas cahaya</dt><dd id="st-lux">800 lux</dd>
+        <dt>Hambatan LDR</dt><dd id="st-r">&mdash;</dd>
+        <dt>Tegangan sensor</dt><dd id="st-v">&mdash;</dd>
+        <dt>Sinyal DO</dt><dd id="st-do">LOW</dd>
+        <dt>Relay</dt><dd id="st-relay">OFF</dd>
+        <dt>Lampu</dt><dd id="st-lamp">OFF</dd>
+      </dl>
+      <h3>Log alur sinyal</h3>
+      <ul id="log"></ul>
+    </aside>
+
+    <section class="stage" aria-label="Lembar kerja">
+      <div class="toolbar">
+        <button class="btn primary" id="btnAuto" type="button">Putar animasi rakit</button>
+        <button class="btn" id="btnHint" type="button">Petunjuk</button>
+        <button class="btn" id="btnReset" type="button">Ulangi dari awal</button>
+      </div>
+      <div class="board-wrap">
+        <svg id="scene" viewBox="0 0 640 540" role="img" aria-label="Lembar kerja penyusunan prototipe lampu otomatis dengan sensor LDR">
+          <defs>
+            <pattern id="gridp" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" style="stroke:var(--grid)" stroke-width="1"/></pattern>
+            <radialGradient id="glow"><stop offset="0" stop-color="#ffe28a" stop-opacity=".95"/><stop offset="1" stop-color="#ffe28a" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="640" height="540" fill="url(#gridp)"/>
+          <rect id="night" x="0" y="0" width="640" height="500" style="fill:var(--night)" opacity="0"/>
+          <rect x="0" y="500" width="640" height="40" style="fill:var(--line)"/>
+          <circle id="glowc" cx="145" cy="426" r="110" fill="url(#glow)" opacity="0"/>
+          <polygon id="lightbeam" points="388,72 404,62 462,98 440,122" style="fill:var(--sun)" opacity=".2"/>
+          <g id="sun">
+            <g id="sunray" stroke-width="3">
+              <line class="sunray" x1="380" y1="30" x2="380" y2="22"/><line class="sunray" x1="380" y1="82" x2="380" y2="90"/>
+              <line class="sunray" x1="354" y1="56" x2="346" y2="56"/><line class="sunray" x1="406" y1="56" x2="414" y2="56"/>
+              <line class="sunray" x1="362" y1="38" x2="356" y2="32"/><line class="sunray" x1="398" y1="38" x2="404" y2="32"/>
+              <line class="sunray" x1="362" y1="74" x2="356" y2="80"/><line class="sunray" x1="398" y1="74" x2="404" y2="80"/>
+            </g>
+            <circle cx="380" cy="56" r="17" style="fill:var(--sun)"/>
+          </g>
+          <g id="moon" opacity="0">
+            <circle cx="380" cy="56" r="17" style="fill:var(--moon)"/>
+            <circle cx="373" cy="50" r="3.5" style="fill:var(--glass-line)" fill-opacity=".5"/>
+            <circle cx="386" cy="63" r="4.5" style="fill:var(--glass-line)" fill-opacity=".5"/>
+          </g>
+          <g id="slots"></g>
+          <g id="placed"></g>
+          <circle id="bulbon" class="lampon" cx="145" cy="426" r="23" opacity="0"/>
+          <circle id="led" class="led" cx="330" cy="306" r="3.5"/>
+          <g id="wires"></g>
+          <g id="pins"></g>
+          <g id="temp" class="temp-g"></g>
+        </svg>
+        <div class="toast" id="toast" role="status"></div>
+      </div>
+      <div class="legend">
+        <span><i></i>Kabel daya (+)</span><span><i class="s"></i>Kabel sinyal</span><span><i class="g"></i>Kabel negatif (&minus;)</span>
+      </div>
+
+      <div class="ctl">
+        <div class="box">
+          <div class="lab"><label for="lux">Intensitas cahaya</label><span class="val"><span id="luxv">800</span> <small>lux</small></span></div>
+          <input id="lux" type="range" min="0" max="1000" step="5" value="800" aria-describedby="luxnote">
+          <div class="presets">
+            <button class="btn" type="button" data-lux="800">Siang</button>
+            <button class="btn" type="button" data-lux="350">Mendung</button>
+            <button class="btn" type="button" data-lux="30">Malam</button>
+          </div>
+        </div>
+        <div class="box">
+          <div class="lab"><label for="thr">Batas gelap (trimpot)</label><span class="val"><span id="thrv">250</span> <small>lux</small></span></div>
+          <input id="thr" type="range" min="50" max="600" step="10" value="250">
+          <p class="note" id="luxnote">Lampu menyala jika cahaya lebih redup dari batas ini. Putar trimpot untuk mengubah kepekaan sensor.</p>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel tray" aria-label="Alat dan bahan">
+      <h2>Alat dan bahan</h2>
+      <p class="small">Seret kartu ke siluet putus-putus di lembar kerja. Dengan keyboard, tekan Enter pada kartu.</p>
+      <div id="cards"></div>
+      <div class="jumper">
+        <strong>Kabel jumper &middot; 8 buah</strong>
+        <p>Tarik dari satu pin ke pin lain. Pin muncul setelah komponennya dipasang. Terpasang <span id="jcount">0</span> dari 8. Kabel (+) baterai ke VCC sensor, VCC relay, dan COM relay boleh memakai pin (+) mana saja.</p>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="art-rangka">
+    <rect class="cb" x="250" y="490" width="170" height="10" rx="2"/>
+    <rect class="cb" x="310" y="186" width="22" height="304"/>
+    <rect class="cbd" x="290" y="160" width="226" height="26" rx="3"/>
+  </g>
+  <g id="art-sensor">
+    <rect class="board" x="432" y="92" width="80" height="68" rx="4"/>
+    <circle cx="452" cy="112" r="11" style="fill:#c58b5c;stroke:#7a4f2b;stroke-width:1.5"/>
+    <path d="M443 112 l4 -5 l4 10 l4 -10 l4 5" style="fill:none;stroke:#5c3a1d;stroke-width:1.4"/>
+    <circle class="pot" cx="452" cy="146" r="6"/>
+    <text class="tw te" x="504" y="113">VCC</text>
+    <text class="tw te" x="504" y="129">GND</text>
+    <text class="tw te" x="504" y="145">DO</text>
+    <text class="tw" x="456" y="138" style="font-size:7px;display:none">LDR</text>
+  </g>
+  <g id="art-relay">
+    <rect class="board" x="262" y="296" width="114" height="70" rx="4"/>
+    <rect class="boardd" x="276" y="308" width="40" height="32" rx="3"/>
+    <text class="tw" x="296" y="328" style="font-size:8px">RELAY</text>
+    <rect class="boardd" x="269" y="346" width="18" height="14" rx="2"/>
+    <rect class="boardd" x="299" y="346" width="18" height="14" rx="2"/>
+    <rect class="boardd" x="319" y="346" width="18" height="14" rx="2"/>
+    <rect class="boardd" x="339" y="346" width="18" height="14" rx="2"/>
+    <rect class="boardd" x="359" y="346" width="18" height="14" rx="2"/>
+    <text class="tw" x="278" y="356" style="font-size:7px">NO</text>
+    <text class="tw" x="308" y="356" style="font-size:7px">GND</text>
+    <text class="tw" x="328" y="356" style="font-size:7px">COM</text>
+    <text class="tw" x="348" y="356" style="font-size:7px">VCC</text>
+    <text class="tw" x="368" y="356" style="font-size:7px">IN</text>
+  </g>
+  <g id="art-lampu">
+    <rect class="batt" x="105" y="452" width="80" height="40" rx="7"/>
+    <rect class="batt" x="132" y="442" width="26" height="12"/>
+    <circle class="glass" cx="145" cy="426" r="24"/>
+    <path d="M137 438 L137 426 Q145 414 153 426 L153 438" style="fill:none;stroke:#8a6b2f;stroke-width:2"/>
+    <text class="tw" x="132" y="476" style="font-size:8px">LAMPU</text>
+    <text class="tw te tb" x="178" y="466">+</text>
+    <text class="tw te tb" x="178" y="486">−</text>
+  </g>
+  <g id="art-baterai">
+    <rect class="batt" x="480" y="452" width="120" height="48" rx="6"/>
+    <text class="tw tb" x="512" y="468">− − −</text>
+    <text class="tw tb" x="568" y="468">+ + +</text>
+    <text class="tw" x="540" y="482">BATERAI DC</text>
+    <text class="tw tb" x="540" y="495" style="font-weight:700">3,3 V</text>
+  </g>
+</defs></svg>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg';
+var $=function(id){return document.getElementById(id)};
+var svg=$('scene');
+var MIN='−';
+
+var COMPS=[
+ {id:'rangka',n:'Rangka kardus',d:'Tiang dan rak penopang sensor',s:[240,150,284,355],t:'Pasang rangka kardus',h:'Tiang dan raknya menopang sensor LDR di atas dan relay di sisi tiang. Mulai dari sini.',log:'Rangka kardus berdiri sebagai penopang.'},
+ {id:'sensor',n:'Sensor LDR',d:'Membaca terang atau gelap',s:[426,86,92,80],t:'Pasang sensor LDR',h:'Letakkan di atas rak, menghadap ke atas, supaya LDR menangkap cahaya sekitar.',log:'Sensor LDR terpasang dan menangkap cahaya sekitar.'},
+ {id:'relay',n:'Modul relay 5V',d:'Saklar elektronik untuk lampu',s:[256,290,126,86],t:'Tempelkan modul relay',h:'Relay jadi saklar: sinyal kecil dari sensor mengatur arus yang menyalakan lampu.',log:'Modul relay menempel pada tiang.'},
+ {id:'lampu',n:'Lampu LED',d:'Menyala saat gelap',s:[96,386,100,114],t:'Letakkan lampu LED',h:'Taruh lampu di sisi kiri tiang. Kakinya (+) dan (−) berada di sisi kanan soket.',log:'Lampu LED terpasang pada soketnya.'},
+ {id:'baterai',n:'Baterai DC 3,3 V',d:'Sumber daya 3,3 V untuk rangkaian',s:[474,446,132,60],t:'Letakkan baterai 3,3 V',h:'Baterai DC 3,3 V menyediakan arus untuk sensor, relay, dan lampu. Pin (+) di kanan, pin (−) di kiri.',log:'Baterai DC 3,3 V siap menjadi sumber daya.'}
+];
+var PINS=[
+ {id:'b-n1',x:495,y:452,c:'baterai',g:'B-'},{id:'b-n2',x:512,y:452,c:'baterai',g:'B-'},{id:'b-n3',x:529,y:452,c:'baterai',g:'B-'},
+ {id:'b-p1',x:551,y:452,c:'baterai',g:'B+'},{id:'b-p2',x:568,y:452,c:'baterai',g:'B+'},{id:'b-p3',x:585,y:452,c:'baterai',g:'B+'},
+ {id:'ld-vcc',x:512,y:110,c:'sensor'},{id:'ld-gnd',x:512,y:126,c:'sensor'},{id:'ld-do',x:512,y:142,c:'sensor'},
+ {id:'rl-no',x:278,y:366,c:'relay'},{id:'rl-gnd',x:308,y:366,c:'relay'},{id:'rl-com',x:328,y:366,c:'relay'},{id:'rl-vcc',x:348,y:366,c:'relay'},{id:'rl-in',x:368,y:366,c:'relay'},
+ {id:'lp+',x:185,y:462,c:'lampu'},{id:'lp-',x:185,y:482,c:'lampu'}
+];
+var WIRES=[
+ {id:'w1',a:'b-p3',b:'ld-vcc',type:'power',pts:[[585,452],[585,110],[512,110]],t:'Daya untuk sensor',label:'Baterai (+) ke VCC sensor',h:'Hubungkan salah satu pin (+) baterai ke pin VCC sensor LDR. VCC adalah kaki yang menerima muatan positif 3,3 V.',log:'VCC sensor LDR mendapat (+) 3,3 V dari baterai.'},
+ {id:'w2',a:'b-n3',b:'ld-gnd',type:'gnd',pts:[[529,452],[529,126],[512,126]],t:'Ground sensor',label:'Baterai ('+MIN+') ke GND sensor',h:'Hubungkan pin ('+MIN+') baterai ke GND sensor agar arus sensor punya jalan pulang.',log:'GND sensor tersambung ke ('+MIN+') baterai.'},
+ {id:'w3',a:'b-p2',b:'rl-vcc',type:'power',pts:[[568,452],[568,417],[348,417],[348,366]],t:'Daya untuk relay',label:'Baterai (+) ke VCC relay',h:'Modul relay juga punya VCC. Hubungkan pin (+) baterai ke VCC relay.',log:'VCC relay mendapat (+) 3,3 V dari baterai.'},
+ {id:'w4',a:'b-n2',b:'rl-gnd',type:'gnd',pts:[[512,452],[512,435],[308,435],[308,366]],t:'Ground relay',label:'Baterai ('+MIN+') ke GND relay',h:'Hubungkan pin ('+MIN+') baterai ke GND relay.',log:'GND relay tersambung ke ('+MIN+') baterai.'},
+ {id:'w5',a:'ld-do',b:'rl-in',type:'signal',pts:[[512,142],[520,142],[520,408],[368,408],[368,366]],t:'Jalur sinyal',label:'DO sensor ke IN relay',h:'Hubungkan DO sensor ke IN relay. Kabel putus-putus ini hanya membawa sinyal HIGH atau LOW, bukan daya.',log:'Jalur sinyal DO sensor ke IN relay tersambung.'},
+ {id:'w6',a:'b-p1',b:'rl-com',type:'power',pts:[[551,452],[551,426],[328,426],[328,366]],t:'Daya menuju saklar relay',label:'Baterai (+) ke COM relay',h:'Lampu mendapat (+) dari baterai lewat relay. Hubungkan pin (+) baterai ke COM, kaki masuk saklar relay.',log:'COM relay menerima (+) baterai untuk lampu.'},
+ {id:'w7',a:'rl-no',b:'lp+',type:'power',pts:[[278,366],[278,462],[185,462]],t:'Relay ke lampu',label:'NO relay ke (+) lampu',h:'Hubungkan NO relay ke kaki (+) lampu. Saat relay menutup, (+) dari COM mengalir lewat NO ke lampu.',log:'(+) lampu tersambung ke NO relay.'},
+ {id:'w8',a:'lp-',b:'b-n1',type:'gnd',pts:[[185,482],[200,482],[200,444],[495,444],[495,452]],t:'Tutup rangkaian lampu',label:'('+MIN+') lampu ke ('+MIN+') baterai',h:'Hubungkan kaki ('+MIN+') lampu ke pin ('+MIN+') baterai agar arus lampu punya jalan pulang.',log:'Rangkaian lampu tertutup.'}
+];
+var PINHINT={
+ 'ld-vcc':'VCC sensor harus mendapat (+) dari baterai.','ld-gnd':'GND sensor kembali ke ('+MIN+') baterai.','ld-do':'DO sensor mengirim sinyal ke pin IN relay.',
+ 'rl-vcc':'VCC relay harus mendapat (+) dari baterai.','rl-gnd':'GND relay kembali ke ('+MIN+') baterai.','rl-in':'IN relay menerima sinyal dari DO sensor.',
+ 'rl-com':'COM relay menerima (+) dari baterai untuk diteruskan ke lampu.','rl-no':'NO relay meneruskan (+) ke kaki (+) lampu.',
+ 'lp+':'Kaki (+) lampu menerima arus dari NO relay.','lp-':'Kaki ('+MIN+') lampu kembali ke ('+MIN+') baterai.',
+ 'B+':'Pin (+) baterai 3,3 V menuju VCC sensor, VCC relay, dan COM relay.','B-':'Pin ('+MIN+') baterai menerima GND sensor, GND relay, dan ('+MIN+') lampu.'
+};
+var PIN={};PINS.forEach(function(p){PIN[p.id]=p});
+var STEPS=COMPS.map(function(c){return{k:'c',id:c.id,label:c.t,title:c.t,text:c.h}})
+ .concat(WIRES.map(function(w){return{k:'w',id:w.id,label:w.label,title:w.t,text:w.h}}))
+ .concat([{k:'t',id:'test',label:'Uji dengan cahaya',title:'Rangkaian lengkap, saatnya uji',text:'Tekan Malam atau geser intensitas cahaya ke arah gelap. Amati urutannya: LDR, sinyal DO, relay, lampu.'}]);
+
+var placed=new Set(),wired=new Set(),busy=false,testDone=false,announced=false,warned=false;
+var S={dobit:false,relay:false,lamp:false};
+var run=0,autoId=0,toastT=0,hintT=0;
+
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function complete(){return placed.size===COMPS.length&&wired.size===WIRES.length}
+function toSvg(cx,cy){var p=svg.createSVGPoint();p.x=cx;p.y=cy;return p.matrixTransform(svg.getScreenCTM().inverse())}
+function toClient(x,y){var p=svg.createSVGPoint();p.x=x;p.y=y;return p.matrixTransform(svg.getScreenCTM())}
+function pathD(a,b){return 'M'+a.x+' '+a.y+' L '+b.x+' '+b.y}
+function roundPath(pts,r){
+ var d='M'+pts[0][0]+' '+pts[0][1];
+ for(var i=1;i<pts.length-1;i++){
+  var p=pts[i-1],c=pts[i],n=pts[i+1];
+  var l1=Math.hypot(c[0]-p[0],c[1]-p[1]),l2=Math.hypot(n[0]-c[0],n[1]-c[1]),k=Math.min(r,l1/2,l2/2);
+  var a=[c[0]-(c[0]-p[0])/l1*k,c[1]-(c[1]-p[1])/l1*k],b=[c[0]+(n[0]-c[0])/l2*k,c[1]+(n[1]-c[1])/l2*k];
+  d+=' L'+a[0]+' '+a[1]+' Q'+c[0]+' '+c[1]+' '+b[0]+' '+b[1];
+ }
+ var e=pts[pts.length-1];return d+' L'+e[0]+' '+e[1];
+}
+
+/* bangun lembar kerja */
+COMPS.forEach(function(c){
+ var x=c.s[0],y=c.s[1],w=c.s[2];
+ var g=el('g',{'class':'slot',id:'slot-'+c.id},$('slots'));
+ el('rect',{x:x,y:y,width:w,height:c.s[3],rx:8,'class':'shape'},g);
+ var t=el('text',{x:x+w/2,y:Math.max(14,y-6)},g);t.textContent=c.n;
+ el('use',{href:'#art-'+c.id,id:'p-'+c.id,'class':'placed'},$('placed'));
+ var b=document.createElement('button');b.className='card';b.type='button';b.dataset.comp=c.id;
+ b.innerHTML='<svg viewBox="'+(x-8)+' '+(y-8)+' '+(w+16)+' '+(c.s[3]+16)+'" aria-hidden="true"><use href="#art-'+c.id+'"/></svg><span class="ct"><strong>'+c.n+'</strong><small>'+c.d+'</small></span><span class="tag">Terpasang</span>';
+ $('cards').appendChild(b);
+});
+PINS.forEach(function(p){
+ var g=el('g',{'class':'pin',id:'pin-'+p.id,'data-pin':p.id},$('pins'));
+ el('circle',{cx:p.x,cy:p.y,r:8,fill:'transparent'},g);
+ el('circle',{cx:p.x,cy:p.y,r:5,'class':'dot'},g);
+});
+STEPS.forEach(function(s,i){
+ var grp=i===0?'Komponen':i===COMPS.length?'Kabel':i===COMPS.length+WIRES.length?'Uji':null;
+ if(grp){var h=document.createElement('li');h.className='grp';h.textContent=grp;$('steps').appendChild(h)}
+ var li=document.createElement('li');li.id='step-'+i;li.textContent=s.label;$('steps').appendChild(li);
+});
+
+/* pesan */
+function toast(msg,kind){var t=$('toast');t.textContent=msg;t.className='toast show '+(kind||'');clearTimeout(toastT);toastT=setTimeout(function(){t.className='toast'},3800)}
+function log(msg){var li=document.createElement('li');li.textContent=msg;var u=$('log');u.insertBefore(li,u.firstChild);while(u.children.length>7)u.removeChild(u.lastChild)}
+
+/* cahaya dan sensor */
+function lux(){return +$('lux').value}
+function thr(){return +$('thr').value}
+function rLdr(l){return 40*Math.pow(Math.max(l,1)/100,-0.9)} /* kOhm */
+function vNode(l){return 3.3*10/(10+rLdr(l))}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+
+/* langkah dan status */
+function stepDone(s){return s.k==='c'?placed.has(s.id):s.k==='w'?wired.has(s.id):testDone}
+function curIndex(){for(var i=0;i<STEPS.length;i++)if(!stepDone(STEPS[i]))return i;return -1}
+var CODE='JIKA cahaya < batas_gelap:\n    DO = HIGH\n    relay menutup, lampu menyala\nJIKA TIDAK:\n    DO = LOW\n    relay terbuka, lampu mati';
+function updateUI(){
+ var ci=curIndex(),done=0;
+ STEPS.forEach(function(s,i){var li=$('step-'+i),d=stepDone(s);if(d)done++;li.className=d?'done':(i===ci?'cur':'')});
+ var hb=$('hintbox');
+ if(ci<0){hb.innerHTML='<div class="k">Selesai</div><h3>Lampu otomatis berfungsi</h3><p>Alur yang baru kamu lihat sama dengan logika program pada mikrokontroler:</p><pre class="code">'+CODE+'</pre><div class="bar"><span style="width:100%"></span></div>'}
+ else{var s=STEPS[ci];hb.innerHTML='<div class="k">Langkah '+(ci+1)+' dari '+STEPS.length+'</div><h3>'+s.title+'</h3><p>'+s.text+'</p>'+(s.k==='t'?'<pre class="code">'+CODE+'</pre>':'')+'<div class="bar"><span style="width:'+(done/STEPS.length*100)+'%"></span></div>'}
+ $('st-comp').textContent=placed.size+'/'+COMPS.length;
+ $('st-wire').textContent=wired.size+'/'+WIRES.length;$('jcount').textContent=wired.size;
+ var l=lux();
+ $('st-lux').textContent=l+' lux';
+ var sp=placed.has('sensor');
+ $('st-r').textContent=sp?rLdr(l).toFixed(l<20?0:1)+' kΩ':'—';
+ $('st-v').textContent=sp?vNode(l).toFixed(2).replace('.',',')+' V':'—';
+ function on(id,v,a,b){var e=$(id);e.textContent=v?a:b;e.className=v?'on':''}
+ on('st-do',S.dobit,'HIGH','LOW');on('st-relay',S.relay,'ON','OFF');on('st-lamp',S.lamp,'ON','OFF');
+ $('luxv').textContent=l;$('thrv').textContent=thr();
+}
+function render(){
+ var l=lux();
+ $('night').setAttribute('opacity',(0.62*Math.pow(1-l/1000,1.2)).toFixed(3));
+ $('sun').setAttribute('opacity',clamp(l/450,0,1).toFixed(3));
+ $('moon').setAttribute('opacity',clamp((320-l)/320,0,1).toFixed(3));
+ $('lightbeam').setAttribute('opacity',(0.04+0.26*l/1000).toFixed(3));
+ var lampPlaced=placed.has('lampu');
+ $('bulbon').setAttribute('opacity',lampPlaced&&S.lamp?'1':'0');
+ $('glowc').setAttribute('opacity',lampPlaced&&S.lamp?'1':'0');
+ $('led').classList.toggle('lit',S.relay);
+ var sp=wired.has('w1')&&wired.has('w2'),rp=wired.has('w3')&&wired.has('w4');
+ var live={w1:sp,w2:sp,w3:rp,w4:rp,w5:S.dobit,w6:S.lamp,w7:S.lamp,w8:S.lamp};
+ WIRES.forEach(function(w){var g=$('wg-'+w.id);if(g)g.classList.toggle('live',!!live[w.id])});
+ updateUI();
+}
+
+/* aksi */
+function place(id){
+ if(placed.has(id))return;placed.add(id);
+ var c=COMPS.filter(function(x){return x.id===id})[0];
+ $('p-'+id).classList.add('on');
+ $('slot-'+id).classList.add('done');
+ var card=document.querySelector('.card[data-comp="'+id+'"]');card.classList.add('done');card.classList.remove('hint');
+ PINS.forEach(function(p){if(p.c===id)$('pin-'+p.id).classList.add('on')});
+ if(id==='relay')$('led').classList.add('vis');
+ log(c.log);clearHint();afterChange();
+}
+function connect(w,quick){
+ wired.add(w.id);
+ var a=PIN[w.a],b=PIN[w.b],d=roundPath(w.pts,9);
+ var g=el('g',{'class':'wg',id:'wg-'+w.id},$('wires'));
+ var base=el('path',{d:d,'class':'wire '+w.type},g);el('path',{d:d,'class':'flow'},g);
+ $('pin-'+a.id).classList.add('conn');$('pin-'+b.id).classList.add('conn');
+ log(w.log);clearHint();afterChange();
+ if(quick)return Promise.resolve();
+ var len=base.getTotalLength();
+ var an=base.animate([{strokeDasharray:len+'',strokeDashoffset:len},{strokeDasharray:len+'',strokeDashoffset:0}],{duration:600,easing:'ease-out'});
+ return an.finished.catch(function(){});
+}
+function afterChange(){
+ render();
+ if(complete()&&!announced){announced=true;toast('Rangkaian lengkap. Geser cahaya ke arah gelap untuk mengujinya.','ok');log('Rangkaian lengkap.')}
+ sync();
+}
+async function sync(){
+ var id=++run,want=complete()&&lux()<thr();
+ if(want){
+  if(!S.dobit){S.dobit=true;render();log('Cahaya redup: hambatan LDR naik, tegangan sensor turun di bawah batas. Pin DO menjadi HIGH.');await sleep(420);if(id!==run)return}
+  if(!S.relay){S.relay=true;render();log('Relay menerima sinyal pada IN dan menutup saklar. Arus 3,3 V mengalir ke lampu.');await sleep(420);if(id!==run)return}
+  if(!S.lamp){S.lamp=true;testDone=true;render();log('Lampu menyala.')}
+ }else{
+  if(!(S.dobit||S.relay||S.lamp))return;
+  if(S.lamp){await sleep(250);if(id!==run)return;S.lamp=false;render();log('Lampu mati.');await sleep(300);if(id!==run)return}
+  if(S.relay){S.relay=false;render();log('Relay terbuka.');await sleep(300);if(id!==run)return}
+  if(S.dobit){S.dobit=false;render();log('Cahaya terang: sinyal DO kembali LOW.')}
+ }
+}
+function onLight(){
+ render();
+ if(!complete()&&lux()<thr()&&!warned&&!busy){warned=true;toast('Rangkaian belum lengkap, jadi lampu belum bisa menyala.','warn')}
+ sync();
+}
+
+/* petunjuk */
+function clearHint(){clearTimeout(hintT);document.querySelectorAll('.hint').forEach(function(e){e.classList.remove('hint')})}
+function showHint(){
+ clearHint();var ci=curIndex();if(ci<0)return;var s=STEPS[ci];
+ if(s.k==='c'){$('slot-'+s.id).classList.add('hint');document.querySelector('.card[data-comp="'+s.id+'"]').classList.add('hint')}
+ else if(s.k==='w'){var w=WIRES.filter(function(x){return x.id===s.id})[0];$('pin-'+w.a).classList.add('hint');$('pin-'+w.b).classList.add('hint')}
+ toast(s.text);
+ hintT=setTimeout(clearHint,5000);
+}
+
+/* seret komponen */
+function makeGhost(c){
+ var k=svg.getBoundingClientRect().width/640,x=c.s[0],y=c.s[1],w=c.s[2],h=c.s[3];
+ var gw=Math.min(220,(w+16)*k),gh=gw*(h+16)/(w+16);
+ var d=document.createElement('div');d.className='ghost';d.style.width=gw+'px';d.style.height=gh+'px';
+ d.innerHTML='<svg viewBox="'+(x-8)+' '+(y-8)+' '+(w+16)+' '+(h+16)+'"><use href="#art-'+c.id+'"/></svg>';
+ document.body.appendChild(d);return{el:d,w:gw,h:gh};
+}
+function inSlot(c,cx,cy){var p=toSvg(cx,cy),s=c.s;return p.x>=s[0]-22&&p.x<=s[0]+s[2]+22&&p.y>=s[1]-22&&p.y<=s[1]+s[3]+22}
+function overStage(cx,cy){var r=svg.getBoundingClientRect();return cx>=r.left&&cx<=r.right&&cy>=r.top&&cy<=r.bottom}
+$('cards').addEventListener('pointerdown',function(e){
+ var b=e.target.closest('.card');if(!b||busy||e.button>0)return;
+ var c=COMPS.filter(function(x){return x.id===b.dataset.comp})[0];
+ if(placed.has(c.id)){toast('Komponen ini sudah terpasang.','warn');return}
+ e.preventDefault();clearHint();
+ var g=makeGhost(c),sx=e.clientX,sy=e.clientY,moved=false,slot=$('slot-'+c.id);
+ function mv(ev){
+  if(Math.hypot(ev.clientX-sx,ev.clientY-sy)>5)moved=true;
+  g.el.style.transform='translate('+(ev.clientX-g.w/2)+'px,'+(ev.clientY-g.h/2)+'px)';
+  slot.classList.toggle('over',inSlot(c,ev.clientX,ev.clientY));
+ }
+ function up(ev){
+  window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);
+  g.el.remove();slot.classList.remove('over');
+  if(!moved){toast('Tahan dan seret kartu ini ke siluet putus-putus di lembar kerja.');return}
+  if(ev.type==='pointercancel')return;
+  if(inSlot(c,ev.clientX,ev.clientY))place(c.id);
+  else if(overStage(ev.clientX,ev.clientY))toast('Belum tepat. Cari siluet putus-putus yang bentuknya mirip komponen ini, atau tekan Petunjuk.','warn');
+ }
+ mv(e);
+ window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+});
+$('cards').addEventListener('click',function(e){
+ if(e.detail!==0||busy)return;var b=e.target.closest('.card');if(!b)return;
+ var id=b.dataset.comp;if(!placed.has(id))place(id);
+});
+
+/* tarik kabel */
+$('pins').addEventListener('pointerdown',function(e){
+ var g=e.target.closest('[data-pin]');if(!g||busy||e.button>0)return;
+ e.preventDefault();clearHint();
+ var a=PIN[g.dataset.pin],tmp=el('path',{'class':'wire temp',d:pathD(a,a)},$('temp'));
+ function pinAt(cx,cy){var t=document.elementFromPoint(cx,cy);return t&&t.closest?t.closest('[data-pin]'):null}
+ function mv(ev){
+  var p=toSvg(ev.clientX,ev.clientY);tmp.setAttribute('d',pathD(a,p));
+  document.querySelectorAll('.pin.over').forEach(function(n){n.classList.remove('over')});
+  var h=pinAt(ev.clientX,ev.clientY);if(h&&h!==g)h.classList.add('over');
+ }
+ function up(ev){
+  window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);
+  tmp.remove();document.querySelectorAll('.pin.over').forEach(function(n){n.classList.remove('over')});
+  if(ev.type==='pointercancel')return;
+  var h=pinAt(ev.clientX,ev.clientY);if(!h||h===g)return;
+  tryWire(a,PIN[h.dataset.pin]);
+ }
+ window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+});
+function grp(id){return PIN[id].g||id}
+function match(x,a,b){return(grp(a.id)===grp(x.a)&&grp(b.id)===grp(x.b))||(grp(a.id)===grp(x.b)&&grp(b.id)===grp(x.a))}
+function tryWire(a,b){
+ var w=WIRES.filter(function(x){return !wired.has(x.id)&&match(x,a,b)})[0];
+ var dup=WIRES.filter(function(x){return wired.has(x.id)&&match(x,a,b)})[0];
+ if(!w&&dup)toast('Kabel itu sudah terpasang.','warn');
+ else if(!w)toast('Belum tepat. '+(PINHINT[grp(a.id)]||PINHINT[grp(b.id)]),'warn');
+ else{connect(w);toast('Tersambung. '+w.log,'ok')}
+}
+
+/* kontrol cahaya */
+$('lux').addEventListener('input',onLight);
+$('thr').addEventListener('input',onLight);
+document.querySelectorAll('[data-lux]').forEach(function(b){b.addEventListener('click',function(){if(busy)return;$('lux').value=b.dataset.lux;onLight()})});
+function animLux(from,to,ms){
+ return new Promise(function(res){
+  var t0=performance.now(),my=autoId;
+  (function tick(now){
+   if(my!==autoId){res();return}
+   var k=clamp((now-t0)/ms,0,1);
+   $('lux').value=Math.round(from+(to-from)*k);onLight();
+   if(k<1)requestAnimationFrame(tick);else res();
+  })(t0);
+ });
+}
+
+/* animasi rakit otomatis */
+function fly(c){
+ return new Promise(function(res){
+  var card=document.querySelector('.card[data-comp="'+c.id+'"]'),r=card.getBoundingClientRect(),g=makeGhost(c);
+  var s=toClient(c.s[0]+c.s[2]/2,c.s[1]+c.s[3]/2),sx=r.left+40,sy=r.top+r.height/2;
+  var an=g.el.animate([
+   {transform:'translate('+(sx-g.w/2)+'px,'+(sy-g.h/2)+'px) scale(.5)'},
+   {transform:'translate('+(s.x-g.w/2)+'px,'+(s.y-g.h/2)+'px) scale(1)'}
+  ],{duration:850,easing:'cubic-bezier(.4,.1,.2,1)',fill:'forwards'});
+  card.classList.add('hint');
+  an.finished.then(function(){g.el.remove();card.classList.remove('hint');res()},function(){g.el.remove();res()});
+ });
+}
+function setBusy(b){busy=b;['btnAuto','btnHint','lux','thr'].forEach(function(i){$(i).disabled=b});document.querySelectorAll('[data-lux]').forEach(function(x){x.disabled=b})}
+async function autoPlay(){
+ reset();var my=autoId;setBusy(true);log('Animasi rakit dimulai.');
+ var order=['rangka','sensor','relay','lampu','baterai'];
+ for(var i=0;i<order.length;i++){
+  var c=COMPS.filter(function(x){return x.id===order[i]})[0];
+  await fly(c);if(my!==autoId)return;place(c.id);await sleep(300);if(my!==autoId)return;
+ }
+ for(var j=0;j<WIRES.length;j++){
+  await connect(WIRES[j]);if(my!==autoId)return;await sleep(250);if(my!==autoId)return;
+ }
+ await sleep(700);if(my!==autoId)return;
+ log('Matahari terbenam: intensitas cahaya turun.');
+ await animLux(800,40,3200);if(my!==autoId)return;
+ await sleep(3000);if(my!==autoId)return;
+ log('Matahari terbit: intensitas cahaya naik.');
+ await animLux(40,800,3200);if(my!==autoId)return;
+ await sleep(2200);if(my!==autoId)return;
+ setBusy(false);toast('Animasi selesai. Coba rakit sendiri lewat Ulangi dari awal.','ok');
+}
+function reset(){
+ run++;autoId++;clearHint();setBusy(false);
+ placed.clear();wired.clear();testDone=false;announced=false;warned=false;S.dobit=S.relay=S.lamp=false;
+ document.querySelectorAll('.placed,.slot,.card,.pin,#led').forEach(function(e){e.classList.remove('on','done','conn','hint','over','vis','lit')});
+ $('wires').innerHTML='';$('log').innerHTML='';
+ $('lux').value=800;$('thr').value=250;
+ log('Lembar kerja siap. Seret komponen pertama.');render();
+}
+$('btnAuto').addEventListener('click',autoPlay);
+$('btnReset').addEventListener('click',reset);
+$('btnHint').addEventListener('click',showHint);
+reset();
+})();
+</script>
+
+</body></html>
